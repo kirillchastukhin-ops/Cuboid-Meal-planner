@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUBOID NutriPrep — Meal Prep Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7FAFC;
+    --dark: #0D144D;
+    --sage: #1CC7D5;
+    --terracotta: #17A9B5;
+    --gold: #4FE1EC;
+    --light-sage: #EAFBFD;
+    --muted: #68739A;
+    --border: #D9E8F0;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--dark);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--cream);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--sage);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 em {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* STEPS */
+  .steps-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 40px;
+  }
+
+  .step-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .step-dot:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    width: 120px;
+    height: 1px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .step-dot.done::after { background: var(--sage); }
+
+  .dot-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+
+  .step-dot.active .dot-circle {
+    border-color: var(--terracotta);
+    background: var(--terracotta);
+    color: white;
+  }
+
+  .step-dot.done .dot-circle {
+    border-color: var(--sage);
+    background: var(--sage);
+    color: white;
+  }
+
+  .dot-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .step-dot.active .dot-label { color: var(--terracotta); font-weight: 600; }
+  .step-dot.done .dot-label { color: var(--sage); }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    display: none;
+    animation: fadeSlide 0.4s ease;
+  }
+
+  .card.active { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .card-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  /* FORM */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    .card { padding: 24px; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: 0.3px;
+  }
+
+  label .unit {
+    font-weight: 400;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  input, select {
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(196, 123, 90, 0.12);
+    background: var(--white);
+  }
+
+  /* TOGGLE BUTTONS */
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-btn {
+    padding: 9px 18px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .toggle-btn:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .toggle-btn.selected {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: white;
+  }
+
+  /* GOAL CARDS */
+  .goal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .goal-card {
+    padding: 20px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    background: var(--cream);
+  }
+
+  .goal-card:hover { border-color: var(--terracotta); transform: translateY(-2px); }
+  .goal-card.selected {
+    border-color: var(--terracotta);
+    background: rgba(196, 123, 90, 0.08);
+  }
+
+  .goal-icon { font-size: 28px; margin-bottom: 8px; }
+  .goal-label { font-size: 13px; font-weight: 600; color: var(--dark); }
+  .goal-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--dark);
+    color: var(--cream);
+    border: none;
+    padding: 16px 32px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-primary:hover {
+    background: var(--terracotta);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(196, 123, 90, 0.3);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--dark); color: var(--dark); }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  /* NUTRITION RESULTS */
+  .nutrition-bar {
+    display: flex;
+    gap: 0;
+    border-radius: 100px;
+    overflow: hidden;
+    height: 14px;
+    margin: 16px 0 24px;
+  }
+
+  .bar-protein { background: var(--terracotta); }
+  .bar-carbs { background: var(--gold); }
+  .bar-fat { background: var(--sage); }
+
+  .macro-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-item strong { color: var(--dark); font-size: 15px; }
+
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 500px) { .macro-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .macro-box {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  .macro-box .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .macro-box .unit-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .macro-box.calories .value { color: var(--terracotta); }
+  .macro-box.protein .value { color: #C47B5A; }
+  .macro-box.carbs .value { color: var(--gold); }
+  .macro-box.fat .value { color: var(--sage); }
+
+  /* LOADING */
+  .loading-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--terracotta);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+
+  .loading-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* MEAL PLAN */
+  .week-days {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 28px;
+    scrollbar-width: none;
+  }
+
+  .day-tab {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+
+  .day-tab:hover { border-color: var(--sage); color: var(--sage); }
+  .day-tab.active { background: var(--sage); border-color: var(--sage); color: white; }
+
+  .meal-section {
+    margin-bottom: 24px;
+  }
+
+  .meal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .meal-badge {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .meal-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .meal-kcal {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-left: auto;
+  }
+
+  .ingredient-list {
+    background: var(--cream);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .ingredient-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+  }
+
+  .ingredient-row:last-child { border-bottom: none; }
+
+  .ingr-icon { font-size: 20px; flex-shrink: 0; }
+
+  .ingr-name {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .ingr-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--terracotta);
+    background: rgba(196, 123, 90, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .ingr-macros {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* DAY SEPARATOR */
+  .day-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .day-divider::before, .day-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* SHOPPING LIST */
+  .shopping-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 600px) { .shopping-grid { grid-template-columns: 1fr; } }
+
+  .shopping-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--cream);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .shopping-icon { font-size: 20px; }
+
+  .shopping-name {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .shopping-total {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sage);
+  }
+
+  /* ERROR */
+  .error-box {
+    background: rgba(196, 123, 90, 0.1);
+    border: 1.5px solid var(--terracotta);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--terracotta);
+    margin-top: 16px;
+    display: none;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  /* SWAP UI */
+  .ingredient-row.swappable {
+    cursor: pointer;
+    transition: background 0.15s;
+    min-height: 52px;
+  }
+  .ingredient-row.swappable:hover,
+  .ingredient-row.swappable:active {
+    background: rgba(122,158,126,0.08);
+  }
+  .swap-hint {
+    font-size: 15px;
+    color: var(--sage);
+    font-weight: 700;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    background: rgba(122,158,126,0.12);
+    border-radius: 8px;
+    line-height: 1;
+  }
+  .swap-panel {
+    background: var(--white);
+    border: 2px solid var(--sage);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin: 2px 0 10px;
+    animation: fadeSlide 0.2s ease;
+  }
+  .swap-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .swap-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .swap-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px 10px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--cream);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    transition: all 0.15s;
+    min-height: 76px;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .swap-opt:hover, .swap-opt:active {
+    border-color: var(--sage);
+    background: rgba(122,158,126,0.12);
+    color: var(--sage);
+    transform: translateY(-1px);
+  }
+  .swap-opt-icon { font-size: 26px; line-height: 1; }
+  .swap-opt-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .swap-opt-macro {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .swap-cancel {
+    display: block;
+    width: 100%;
+    font-size: 14px;
+    color: var(--muted);
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    padding: 13px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .swap-cancel:hover, .swap-cancel:active { color: var(--terracotta); border-color: var(--terracotta); }
+  .swap-opt-original {
+    border-color: var(--sage) !important;
+    background: rgba(122,158,126,0.1) !important;
+  }
+  .swap-opt-original .swap-opt-macro { color: var(--sage) !important; font-weight: 600; }
+
+  /* DISH PICKER */
+  .dish-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--cream);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 64px;
+  }
+  .dish-opt:hover, .dish-opt:active {
+    border-color: var(--terracotta);
+    background: rgba(196,123,90,0.08);
+  }
+  .dish-opt-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .dish-opt-macro {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .meal-name-btn {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--dark);
+    padding: 0;
+    text-align: left;
+    text-decoration: underline dotted var(--border);
+    text-underline-offset: 3px;
+    transition: color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .meal-name-btn:hover, .meal-name-btn:active { color: var(--terracotta); text-decoration-color: var(--terracotta); }
+
+  /* SCALE BAR */
+  .scale-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+  }
+  .scale-label { font-size: 14px; font-weight: 500; color: var(--dark); }
+  .scale-input {
+    width: 64px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    color: var(--dark);
+    background: var(--white);
+  }
+  .scale-input:focus { border-color: var(--terracotta); outline: none; }
+  /* PRINT button */
+  .export-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--dark);
+    border: 1.5px solid var(--dark);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { background: var(--dark); color: var(--cream); }
+
+  /* Responsive steps */
+  @media (max-width: 600px) {
+    .step-dot:not(:last-child)::after { width: 60px; }
+    .dot-label { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">CUBOID <span>NutriPrep</span></div>
+    <div class="logo-sub">AI Meal Planning</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Your <em>personalized</em><br>meal prep plan</h1>
+    <p>Tell us about yourself and we'll calculate your exact nutritional needs and build a complete weekly meal prep menu with precise ingredient amounts.</p>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-indicator" id="stepsIndicator">
+    <div class="step-dot active" id="step-dot-1">
+      <div class="dot-circle">1</div>
+      <div class="dot-label">Profile</div>
+    </div>
+    <div class="step-dot" id="step-dot-2">
+      <div class="dot-circle">2</div>
+      <div class="dot-label">Goal</div>
+    </div>
+    <div class="step-dot" id="step-dot-3">
+      <div class="dot-circle">3</div>
+      <div class="dot-label">Nutrition</div>
+    </div>
+    <div class="step-dot" id="step-dot-4">
+      <div class="dot-circle">4</div>
+      <div class="dot-label">Planner</div>
+    </div>
+    <div class="step-dot" id="step-dot-5">
+      <div class="dot-circle">5</div>
+      <div class="dot-label">Dishes</div>
+    </div>
+    <div class="step-dot" id="step-dot-6">
+      <div class="dot-circle">6</div>
+      <div class="dot-label">Shopping</div>
+    </div>
+  </div>
+
+  <!-- STEP 1: PROFILE -->
+  <div class="card active" id="card-1">
+    <div class="card-title">Your Profile</div>
+    <div class="card-subtitle">We'll use this to calculate your Basal Metabolic Rate and Total Daily Energy Expenditure.</div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Age <span class="unit">years</span></label>
+        <input type="number" id="age" placeholder="e.g. 28" min="15" max="90">
+      </div>
+      <div class="field">
+        <label>Biological Sex</label>
+        <div class="toggle-group" style="margin-top:4px;">
+          <button class="toggle-btn selected" onclick="selectToggle(this,'sex')">Male</button>
+          <button class="toggle-btn" onclick="selectToggle(this,'sex')">Female</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Height <span class="unit">cm</span></label>
+        <input type="number" id="height" placeholder="e.g. 175" min="140" max="220">
+      </div>
+      <div class="field">
+        <label>Weight <span class="unit">kg</span></label>
+        <input type="number" id="weight" placeholder="e.g. 75" min="40" max="200">
+      </div>
+      <div class="field">
+        <label>Body Fat % <span class="unit">optional but more accurate</span></label>
+        <input type="number" id="bodyfat" placeholder="e.g. 18" min="3" max="60" step="0.5" oninput="updateBFVisual()">
+      </div>
+      <div class="field" id="lbm-preview-field" style="display:none; flex-direction:column; justify-content:flex-end; gap:6px;">
+        <label style="color:var(--muted);">Estimated Body Composition</label>
+        <div id="lbm-preview" style="background:var(--cream); border:1.5px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+        </div>
+      </div>
+      <div class="field full">
+        <label>Activity Level</label>
+        <select id="activity">
+          <option value="1.2">Sedentary — desk job, little or no exercise</option>
+          <option value="1.375">Lightly active — light exercise 1–3 days/week</option>
+          <option value="1.55" selected>Moderately active — moderate exercise 3–5 days/week</option>
+          <option value="1.725">Very active — hard exercise 6–7 days/week</option>
+          <option value="1.9">Extra active — physical job + hard training</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Dietary Preferences / Restrictions</label>
+        <div class="toggle-group" style="margin-top:4px;" id="diet-prefs">
+          <button class="toggle-btn" onclick="multiToggle(this)">🥦 Vegetarian</button>
+          <button class="toggle-btn" onclick="multiToggle(this)">🌱 Vegan</button>
+          <button class="toggle-btn" onclick="multiToggle(this)">🐟 Pescatarian</button>
+          <button class="toggle-btn" onclick="multiToggle(this)">🌾 Gluten-free</button>
+          <button class="toggle-btn" onclick="multiToggle(this)">🥛 Dairy-free</button>
+          <button class="toggle-btn" onclick="multiToggle(this)">🥑 Low-carb</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-box" id="error-1">Please fill in all required fields (age, height, weight).</div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goToStep2()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: GOAL -->
+  <div class="card" id="card-2">
+    <div class="card-title">Your Goal</div>
+    <div class="card-subtitle">This determines your calorie target and macro split.</div>
+
+    <span class="section-label">What do you want to achieve?</span>
+    <div class="goal-grid" id="goal-grid">
+      <div class="goal-card selected" onclick="selectGoal(this,'weight-loss')">
+        <div class="goal-icon">🔥</div>
+        <div class="goal-label">Weight Loss</div>
+        <div class="goal-desc">−600 kcal deficit</div>
+      </div>
+      <div class="goal-card" onclick="selectGoal(this,'mild-loss')">
+        <div class="goal-icon">📉</div>
+        <div class="goal-label">Mild Loss</div>
+        <div class="goal-desc">−300 kcal deficit</div>
+      </div>
+      <div class="goal-card" onclick="selectGoal(this,'maintain')">
+        <div class="goal-icon">⚖️</div>
+        <div class="goal-label">Maintain</div>
+        <div class="goal-desc">TDEE calories</div>
+      </div>
+      <div class="goal-card" onclick="selectGoal(this,'mild-gain')">
+        <div class="goal-icon">📈</div>
+        <div class="goal-label">Lean Gain</div>
+        <div class="goal-desc">+300 kcal surplus</div>
+      </div>
+      <div class="goal-card" onclick="selectGoal(this,'muscle-gain')">
+        <div class="goal-icon">💪</div>
+        <div class="goal-label">Muscle Gain</div>
+        <div class="goal-desc">+500 kcal surplus</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
+      <button class="btn-primary" onclick="goToStep3()">Calculate Nutrition →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: NUTRITION RESULTS -->
+  <div class="card" id="card-3">
+    <div class="card-title">Your Nutritional Needs</div>
+    <div class="card-subtitle">Based on your profile and goal, here are your daily targets.</div>
+
+    <div id="compositionBanner"></div>
+    <div id="fatClampNotice"></div>
+
+    <div class="macro-grid" id="macroGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="nutrition-bar" id="nutritionBar"></div>
+    <div class="macro-legend" id="macroLegend"></div>
+
+    <hr class="divider">
+
+    <div class="card-title" style="font-size:18px; margin-bottom:6px;">Customize your macros</div>
+    <div class="card-subtitle" style="margin-bottom:20px;">Adjust if you have specific preferences. Totals update automatically.</div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Protein <span class="unit">g/day</span></label>
+        <input type="number" id="custom-protein" onchange="updateCustomMacros()">
+      </div>
+      <div class="field">
+        <label>Carbohydrates <span class="unit">g/day</span></label>
+        <input type="number" id="custom-carbs" onchange="updateCustomMacros()">
+      </div>
+      <div class="field">
+        <label>Fat <span class="unit">g/day</span></label>
+        <input type="number" id="custom-fat" onchange="updateCustomMacros()">
+      </div>
+      <div class="field">
+        <label>Fiber <span class="unit">g/day (rec.)</span></label>
+        <input type="number" id="custom-fiber" onchange="updateCustomMacros()">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(2)">← Back</button>
+      <button class="btn-primary" onclick="goToStep4()">Plan Schedule →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: PLANNER -->
+  <div class="card" id="card-4">
+    <div class="card-title">Plan Your Schedule</div>
+    <div class="card-subtitle">Choose your meals per day and how many unique menus to generate.</div>
+
+    <span class="section-label">Meals per day</span>
+    <div class="toggle-group" id="meals-toggle">
+      <button class="toggle-btn" onclick="selectToggle(this,'meals')">2</button>
+      <button class="toggle-btn selected" onclick="selectToggle(this,'meals')">3</button>
+      <button class="toggle-btn" onclick="selectToggle(this,'meals')">4</button>
+      <button class="toggle-btn" onclick="selectToggle(this,'meals')">5</button>
+    </div>
+
+    <hr class="divider">
+
+    <span class="section-label">Number of unique menus</span>
+    <div class="card-subtitle" style="margin-bottom:16px;margin-top:-8px;">Each menu = one different set of meals. You'll choose how many days to cook each one on the shopping page.</div>
+    <div class="toggle-group" id="menus-toggle">
+      <button class="toggle-btn selected" onclick="selectMenuCount(this,1)">1 menu</button>
+      <button class="toggle-btn" onclick="selectMenuCount(this,2)">2 menus</button>
+      <button class="toggle-btn" onclick="selectMenuCount(this,3)">3 menus</button>
+      <button class="toggle-btn" onclick="selectMenuCount(this,4)">4 menus</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(3)">← Back</button>
+      <button class="btn-primary" onclick="goToStep5()">Generate Meal Plan →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: DISH PICKER -->
+  <div class="card" id="card-5">
+    <div class="card-title">Choose Your Dishes</div>
+    <div class="card-subtitle">Your plan is ready. Swap any dish or ingredient, then proceed to the shopping list.</div>
+    <div id="mealPlanContent"></div>
+  </div>
+
+  <!-- STEP 6: SHOPPING LIST -->
+  <div class="card" id="card-6">
+    <div class="card-title">🛒 Shopping List</div>
+    <div class="card-subtitle">Scaled quantities for everything you need.</div>
+    <div id="shoppingContent"></div>
+  </div>
+
+</div>
+
+
+<script>
+// =========================================================
+// FOOD DATABASE  (per 100g unless noted)
+// { id, name, icon, cat, tags[], p, c, f, kcal, fiber }
+// tags: veg=vegetarian, vegan, gf=gluten-free, df=dairy-free
+//       lc=low-carb, protein=high-protein source
+//       breakfast, grain, veggie, fruit, fat, dairy, sauce
+// =========================================================
+const FOODS = [
+  // ── POULTRY ──────────────────────────────────────────────────────────────
+  {id:'chicken_breast',   name:'Chicken breast',       icon:'🍗', cat:'protein', tags:['gf','df','lc','protein'], p:31,  c:0,   f:3.6,  kcal:165,  fiber:0},
+  {id:'chicken_thigh',    name:'Chicken thigh',        icon:'🍗', cat:'protein', tags:['gf','df','lc','protein'], p:26,  c:0,   f:9,    kcal:209,  fiber:0},
+  {id:'chicken_mince',    name:'Chicken mince',        icon:'🍗', cat:'protein', tags:['gf','df','lc','protein'], p:17,  c:0,   f:8,    kcal:143,  fiber:0},
+  {id:'duck_breast',      name:'Duck breast',          icon:'🍖', cat:'protein', tags:['gf','df','lc','protein'], p:25,  c:0,   f:11,   kcal:201,  fiber:0},
+  // ── PORK ─────────────────────────────────────────────────────────────────
+  {id:'pork_loin',        name:'Pork loin',            icon:'🥩', cat:'protein', tags:['gf','df','lc','protein'], p:22,  c:0,   f:6,    kcal:143,  fiber:0},
+  {id:'pork_belly',       name:'Pork belly',           icon:'🥩', cat:'protein', tags:['gf','df','protein'],      p:14,  c:0,   f:29,   kcal:320,  fiber:0},
+  {id:'pork_mince',       name:'Pork mince',           icon:'🥩', cat:'protein', tags:['gf','df','protein'],      p:18,  c:0,   f:14,   kcal:203,  fiber:0},
+  {id:'pork_shoulder',    name:'Pork shoulder',        icon:'🥩', cat:'protein', tags:['gf','df','protein'],      p:19,  c:0,   f:16,   kcal:218,  fiber:0},
+  {id:'char_siu',         name:'Char siu pork',        icon:'🥩', cat:'protein', tags:['df','protein'],           p:21,  c:14,  f:11,   kcal:240,  fiber:0},
+  // ── BEEF ─────────────────────────────────────────────────────────────────
+  {id:'beef_lean',        name:'Lean beef mince',      icon:'🥩', cat:'protein', tags:['gf','df','lc','protein'], p:26,  c:0,   f:9,    kcal:196,  fiber:0},
+  {id:'beef_sirloin',     name:'Beef sirloin',         icon:'🥩', cat:'protein', tags:['gf','df','lc','protein'], p:27,  c:0,   f:7,    kcal:176,  fiber:0},
+  {id:'beef_brisket',     name:'Beef brisket',         icon:'🥩', cat:'protein', tags:['gf','df','protein'],      p:21,  c:0,   f:14,   kcal:217,  fiber:0},
+  {id:'beef_ribeye',      name:'Beef ribeye',          icon:'🥩', cat:'protein', tags:['gf','df','protein'],      p:22,  c:0,   f:22,   kcal:291,  fiber:0},
+  // ── LAMB ─────────────────────────────────────────────────────────────────
+  {id:'lamb_leg',         name:'Lamb leg',             icon:'🥩', cat:'protein', tags:['gf','df','lc','protein'], p:25,  c:0,   f:10,   kcal:191,  fiber:0},
+  {id:'lamb_mince',       name:'Lamb mince',           icon:'🥩', cat:'protein', tags:['gf','df','protein'],      p:22,  c:0,   f:17,   kcal:243,  fiber:0},
+  // ── SEAFOOD ──────────────────────────────────────────────────────────────
+  {id:'salmon',           name:'Salmon',               icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:20, c:0, f:13, kcal:208, fiber:0},
+  {id:'tuna_can',         name:'Canned tuna',          icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:26, c:0, f:1,  kcal:116, fiber:0},
+  {id:'shrimp',           name:'Shrimp / Prawns',      icon:'🦐', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:24, c:1, f:1,  kcal:106, fiber:0},
+  {id:'cod',              name:'Cod fillet',           icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:23, c:0, f:1,  kcal:105, fiber:0},
+  {id:'tilapia',          name:'Tilapia',              icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:26, c:0, f:3,  kcal:129, fiber:0},
+  {id:'sea_bass',         name:'Sea bass',             icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:24, c:0, f:4,  kcal:124, fiber:0},
+  {id:'mackerel',         name:'Mackerel',             icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:19, c:0, f:14, kcal:205, fiber:0},
+  {id:'squid',            name:'Squid',                icon:'🦑', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:18, c:3, f:1,  kcal:92,  fiber:0},
+  {id:'crab',             name:'Crab meat',            icon:'🦀', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:19, c:0, f:1,  kcal:97,  fiber:0},
+  {id:'clams',            name:'Clams',                icon:'🦪', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:26, c:5, f:2,  kcal:148, fiber:0},
+  {id:'mussels',          name:'Mussels',              icon:'🦪', cat:'protein', tags:['gf','df','protein','pesc'],      p:12, c:4, f:2,  kcal:86,  fiber:0},
+  {id:'sardines',         name:'Sardines (canned)',    icon:'🐟', cat:'protein', tags:['gf','df','protein','pesc'],      p:25, c:0, f:11, kcal:208, fiber:0},
+  {id:'anchovies',        name:'Anchovies',            icon:'🐟', cat:'protein', tags:['gf','df','lc','protein','pesc'], p:29, c:0, f:5,  kcal:210, fiber:0},
+  // ── EGGS & DAIRY PROTEINS ────────────────────────────────────────────────
+  {id:'eggs',             name:'Whole eggs',           icon:'🥚', cat:'protein', tags:['gf','df','lc','protein','veg','breakfast'], p:13, c:1, f:11, kcal:155, fiber:0},
+  {id:'egg_whites',       name:'Egg whites',           icon:'🥚', cat:'protein', tags:['gf','df','lc','protein','veg','breakfast'], p:11, c:1, f:0.2,kcal:52,  fiber:0},
+  {id:'greek_yogurt',     name:'Greek yogurt 0%',      icon:'🥛', cat:'protein', tags:['gf','protein','veg','breakfast','dairy'],   p:10, c:4, f:0.4,kcal:59,  fiber:0},
+  {id:'cottage_cheese',   name:'Cottage cheese',       icon:'🧀', cat:'protein', tags:['gf','protein','veg','breakfast','dairy'],   p:11, c:3, f:4,  kcal:98,  fiber:0},
+  {id:'quark',            name:'Quark',                icon:'🥛', cat:'protein', tags:['gf','protein','veg','dairy'],                p:12, c:4, f:0.2,kcal:67,  fiber:0},
+  // ── PLANT PROTEINS ───────────────────────────────────────────────────────
+  {id:'tofu_firm',        name:'Firm tofu',            icon:'🫘', cat:'protein', tags:['vegan','gf','df','lc','protein','veg'], p:17, c:2, f:9,  kcal:144, fiber:0.3},
+  {id:'tofu_silken',      name:'Silken tofu',          icon:'🫘', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:5,  c:2, f:2,  kcal:55,  fiber:0},
+  {id:'tempeh',           name:'Tempeh',               icon:'🫘', cat:'protein', tags:['vegan','df','protein','veg'],           p:19, c:9, f:11, kcal:195, fiber:0},
+  {id:'edamame',          name:'Edamame',              icon:'🫛', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:11, c:9, f:5,  kcal:122, fiber:5},
+  {id:'lentils',          name:'Red lentils',          icon:'🫘', cat:'protein', tags:['vegan','df','protein','veg','gf'],      p:9,  c:20, f:0.4,kcal:116, fiber:8},
+  {id:'lentils_green',    name:'Green lentils',        icon:'🫘', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:9,  c:20, f:0.4,kcal:116, fiber:8},
+  {id:'chickpeas',        name:'Chickpeas',            icon:'🫘', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:9,  c:27, f:2,  kcal:164, fiber:8},
+  {id:'black_beans',      name:'Black beans',          icon:'🫘', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:9,  c:24, f:0.9,kcal:132, fiber:9},
+  {id:'kidney_beans',     name:'Kidney beans',         icon:'🫘', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:9,  c:22, f:0.5,kcal:127, fiber:8},
+  {id:'mung_beans',       name:'Mung beans',           icon:'🫘', cat:'protein', tags:['vegan','gf','df','protein','veg'],      p:7,  c:19, f:0.4,kcal:105, fiber:7},
+  // ── GRAINS ───────────────────────────────────────────────────────────────
+  {id:'white_rice',       name:'White rice',           icon:'🍚', cat:'grain', tags:['vegan','gf','df','grain'], p:2.7, c:28, f:0.3, kcal:130, fiber:0.4},
+  {id:'brown_rice',       name:'Brown rice',           icon:'🍚', cat:'grain', tags:['vegan','gf','df','grain'], p:2.6, c:23, f:1,   kcal:112, fiber:1.8},
+  {id:'basmati_rice',     name:'Basmati rice',         icon:'🍚', cat:'grain', tags:['vegan','gf','df','grain'], p:3,   c:28, f:0.5, kcal:130, fiber:0.5},
+  {id:'jasmine_rice',     name:'Jasmine rice',         icon:'🍚', cat:'grain', tags:['vegan','gf','df','grain'], p:2.5, c:28, f:0.3, kcal:129, fiber:0.3},
+  {id:'quinoa',           name:'Quinoa',               icon:'🌾', cat:'grain', tags:['vegan','gf','df','grain'], p:4.4, c:21, f:1.9, kcal:120, fiber:2.8},
+  {id:'oats',             name:'Rolled oats',          icon:'🌾', cat:'grain', tags:['vegan','df','grain','breakfast'], p:13, c:67, f:7, kcal:389, fiber:10},
+  {id:'buckwheat',        name:'Buckwheat',            icon:'🌾', cat:'grain', tags:['vegan','gf','df','grain'], p:3.4, c:20, f:1,   kcal:92,  fiber:2.7},
+  {id:'pasta_whole',      name:'Whole-wheat pasta',    icon:'🍝', cat:'grain', tags:['vegan','df','grain'],      p:5,   c:25, f:1,   kcal:124, fiber:4},
+  {id:'pasta_white',      name:'Pasta',                icon:'🍝', cat:'grain', tags:['vegan','df','grain'],      p:5,   c:25, f:1,   kcal:131, fiber:1.8},
+  {id:'rice_noodles',     name:'Rice noodles',         icon:'🍜', cat:'grain', tags:['vegan','gf','df','grain'], p:1.5, c:22, f:0.2, kcal:108, fiber:0.9},
+  {id:'soba_noodles',     name:'Soba noodles',         icon:'🍜', cat:'grain', tags:['vegan','df','grain'],      p:6,   c:22, f:0.4, kcal:113, fiber:2},
+  {id:'udon_noodles',     name:'Udon noodles',         icon:'🍜', cat:'grain', tags:['vegan','df','grain'],      p:3,   c:21, f:0.4, kcal:99,  fiber:0.5},
+  {id:'glass_noodles',    name:'Glass noodles',        icon:'🍜', cat:'grain', tags:['vegan','gf','df','grain'], p:0.1, c:24, f:0,   kcal:97,  fiber:0.6},
+  {id:'potato',           name:'Potato',               icon:'🥔', cat:'grain', tags:['vegan','gf','df','grain'], p:2,   c:17, f:0.1, kcal:77,  fiber:2.2},
+  {id:'sweet_potato',     name:'Sweet potato',         icon:'🍠', cat:'grain', tags:['vegan','gf','df','grain'], p:1.6, c:20, f:0.1, kcal:86,  fiber:3},
+  {id:'bread_rye',        name:'Rye bread',            icon:'🍞', cat:'grain', tags:['vegan','df','grain','breakfast'], p:9, c:48, f:3, kcal:259, fiber:6},
+  {id:'bread_whole',      name:'Whole-grain bread',    icon:'🍞', cat:'grain', tags:['vegan','df','grain','breakfast'], p:9, c:41, f:4, kcal:247, fiber:7},
+  {id:'rice_paper',       name:'Rice paper wrappers',  icon:'🫓', cat:'grain', tags:['vegan','gf','df','grain'], p:0.7, c:23, f:0.3, kcal:96,  fiber:0.9},
+  {id:'roti_prata',       name:'Roti / flatbread',     icon:'🫓', cat:'grain', tags:['vegan','df','grain'],      p:8,   c:46, f:9,   kcal:300, fiber:2},
+  {id:'congee_rice',      name:'Congee rice',          icon:'🍚', cat:'grain', tags:['vegan','gf','df','grain'], p:1.5, c:16, f:0.1, kcal:72,  fiber:0.2},
+  // ── VEGETABLES ───────────────────────────────────────────────────────────
+  {id:'broccoli',         name:'Broccoli',             icon:'🥦', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:2.8, c:7,   f:0.4, kcal:34,  fiber:2.6},
+  {id:'spinach',          name:'Spinach',              icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:2.9, c:3.6, f:0.4, kcal:23,  fiber:2.2},
+  {id:'kale',             name:'Kale',                 icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:4.3, c:9,   f:1.5, kcal:49,  fiber:3.6},
+  {id:'zucchini',         name:'Zucchini',             icon:'🥒', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.2, c:3.1, f:0.3, kcal:17,  fiber:1},
+  {id:'bell_pepper',      name:'Bell pepper',          icon:'🫑', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1,   c:6,   f:0.3, kcal:31,  fiber:2.1},
+  {id:'tomato',           name:'Tomato',               icon:'🍅', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:0.9, c:3.9, f:0.2, kcal:18,  fiber:1.2},
+  {id:'cucumber',         name:'Cucumber',             icon:'🥒', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:0.7, c:3.6, f:0.1, kcal:16,  fiber:0.5},
+  {id:'carrot',           name:'Carrot',               icon:'🥕', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:0.9, c:10,  f:0.2, kcal:41,  fiber:2.8},
+  {id:'mushrooms',        name:'Button mushrooms',     icon:'🍄', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:3.1, c:3.3, f:0.3, kcal:22,  fiber:1},
+  {id:'shiitake',         name:'Shiitake mushrooms',   icon:'🍄', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:2.2, c:7,   f:0.5, kcal:34,  fiber:2.5},
+  {id:'oyster_mushroom',  name:'Oyster mushrooms',     icon:'🍄', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:3.3, c:6,   f:0.4, kcal:33,  fiber:2},
+  {id:'onion',            name:'Onion',                icon:'🧅', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:1.1, c:9.3, f:0.1, kcal:40,  fiber:1.7},
+  {id:'spring_onion',     name:'Spring onion',         icon:'🌿', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:1.8, c:7.3, f:0.2, kcal:32,  fiber:2.6},
+  {id:'garlic',           name:'Garlic',               icon:'🧄', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:6,   c:33,  f:0.5, kcal:149, fiber:2.1},
+  {id:'ginger',           name:'Ginger',               icon:'🫚', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:1.8, c:18,  f:0.8, kcal:80,  fiber:2},
+  {id:'bok_choy',         name:'Bok choy',             icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.5, c:2.2, f:0.2, kcal:13,  fiber:1},
+  {id:'choy_sum',         name:'Choy sum',             icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.8, c:2.4, f:0.3, kcal:18,  fiber:1.5},
+  {id:'kangkong',         name:'Kangkong (water spinach)', icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:2.6, c:3.1, f:0.2, kcal:19, fiber:2},
+  {id:'asparagus',        name:'Asparagus',            icon:'🌿', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:2.2, c:3.9, f:0.1, kcal:20,  fiber:2.1},
+  {id:'cabbage',          name:'Cabbage',              icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.3, c:5.8, f:0.1, kcal:25,  fiber:2.5},
+  {id:'napa_cabbage',     name:'Napa cabbage',         icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.2, c:2.5, f:0.2, kcal:16,  fiber:1},
+  {id:'corn',             name:'Corn',                 icon:'🌽', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:3.2, c:19,  f:1.2, kcal:96,  fiber:2.4},
+  {id:'peas',             name:'Green peas',           icon:'🫛', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:5,   c:14,  f:0.4, kcal:81,  fiber:5.1},
+  {id:'eggplant',         name:'Eggplant',             icon:'🍆', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1,   c:6,   f:0.2, kcal:25,  fiber:3},
+  {id:'chinese_eggplant', name:'Chinese eggplant',     icon:'🍆', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:0.9, c:5.5, f:0.2, kcal:24,  fiber:3},
+  {id:'bamboo_shoots',    name:'Bamboo shoots',        icon:'🌿', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:2.6, c:5.2, f:0.3, kcal:27,  fiber:2.2},
+  {id:'beansprouts',      name:'Bean sprouts',         icon:'🌱', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.8, c:5.9, f:0.2, kcal:31,  fiber:1.8},
+  {id:'lotus_root',       name:'Lotus root',           icon:'🌿', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:2.6, c:17,  f:0.1, kcal:74,  fiber:4.9},
+  {id:'taro',             name:'Taro root',            icon:'🥔', cat:'veggie', tags:['vegan','gf','df','veggie'],      p:1.5, c:27,  f:0.1, kcal:112, fiber:4.3},
+  {id:'bitter_gourd',     name:'Bitter gourd',         icon:'🥒', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1,   c:4,   f:0.2, kcal:17,  fiber:2.8},
+  {id:'long_bean',        name:'Long beans',           icon:'🫛', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.8, c:7,   f:0.3, kcal:47,  fiber:3.5},
+  {id:'pak_choi_baby',    name:'Baby pak choi',        icon:'🥬', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:1.5, c:2.2, f:0.2, kcal:13,  fiber:1},
+  {id:'daikon',           name:'Daikon radish',        icon:'🌿', cat:'veggie', tags:['vegan','gf','df','lc','veggie'], p:0.6, c:4,   f:0.1, kcal:18,  fiber:1.6},
+  // ── FRUITS ───────────────────────────────────────────────────────────────
+  {id:'banana',           name:'Banana',               icon:'🍌', cat:'fruit', tags:['vegan','gf','df','fruit','breakfast'], p:1.1, c:23, f:0.3, kcal:89,  fiber:2.6},
+  {id:'apple',            name:'Apple',                icon:'🍎', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:0.3, c:14, f:0.2, kcal:52,  fiber:2.4},
+  {id:'blueberries',      name:'Blueberries',          icon:'🫐', cat:'fruit', tags:['vegan','gf','df','fruit','breakfast'], p:0.7, c:14, f:0.3, kcal:57, fiber:2.4},
+  {id:'strawberries',     name:'Strawberries',         icon:'🍓', cat:'fruit', tags:['vegan','gf','df','lc','fruit'],      p:0.7, c:8,  f:0.3, kcal:32,  fiber:2},
+  {id:'mango',            name:'Mango',                icon:'🥭', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:0.8, c:15, f:0.4, kcal:60,  fiber:1.6},
+  {id:'papaya',           name:'Papaya',               icon:'🍈', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:0.5, c:11, f:0.4, kcal:43,  fiber:1.7},
+  {id:'pineapple',        name:'Pineapple',            icon:'🍍', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:0.5, c:13, f:0.1, kcal:50,  fiber:1.4},
+  {id:'watermelon',       name:'Watermelon',           icon:'🍉', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:0.6, c:8,  f:0.2, kcal:30,  fiber:0.4},
+  {id:'dragon_fruit',     name:'Dragon fruit',         icon:'🍈', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:1.1, c:11, f:0.4, kcal:60,  fiber:3},
+  {id:'lychee',           name:'Lychee',               icon:'🍒', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:0.8, c:17, f:0.4, kcal:66,  fiber:1.3},
+  {id:'guava',            name:'Guava',                icon:'🍈', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:2.6, c:14, f:1,   kcal:68,  fiber:5.4},
+  {id:'passion_fruit',    name:'Passion fruit',        icon:'🍈', cat:'fruit', tags:['vegan','gf','df','fruit'],           p:2.2, c:23, f:0.7, kcal:97,  fiber:10.4},
+  // ── FATS ─────────────────────────────────────────────────────────────────
+  {id:'olive_oil',        name:'Olive oil',            icon:'🫒', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:0,   c:0,  f:100, kcal:884, fiber:0},
+  {id:'coconut_oil',      name:'Coconut oil',          icon:'🥥', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:0,   c:0,  f:100, kcal:892, fiber:0},
+  {id:'sesame_oil',       name:'Sesame oil',           icon:'🫙', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:0,   c:0,  f:100, kcal:884, fiber:0},
+  {id:'avocado',          name:'Avocado',              icon:'🥑', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:2,   c:9,  f:15,  kcal:160, fiber:7},
+  {id:'almonds',          name:'Almonds',              icon:'🥜', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:21,  c:22, f:49,  kcal:579, fiber:12},
+  {id:'walnuts',          name:'Walnuts',              icon:'🥜', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:15,  c:14, f:65,  kcal:654, fiber:6.7},
+  {id:'cashews',          name:'Cashews',              icon:'🥜', cat:'fat', tags:['vegan','gf','df','fat'],      p:18,  c:30, f:44,  kcal:553, fiber:3.3},
+  {id:'peanuts',          name:'Peanuts',              icon:'🥜', cat:'fat', tags:['vegan','gf','df','fat'],      p:26,  c:16, f:49,  kcal:567, fiber:8.5},
+  {id:'peanut_butter',    name:'Peanut butter',        icon:'🥜', cat:'fat', tags:['vegan','gf','df','fat'],      p:25,  c:20, f:50,  kcal:588, fiber:6},
+  {id:'sunflower_seeds',  name:'Sunflower seeds',      icon:'🌻', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:21,  c:20, f:51,  kcal:584, fiber:8.6},
+  {id:'chia_seeds',       name:'Chia seeds',           icon:'🌱', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:17,  c:42, f:31,  kcal:486, fiber:34},
+  {id:'flax_seeds',       name:'Flaxseeds',            icon:'🌱', cat:'fat', tags:['vegan','gf','df','lc','fat'], p:18,  c:29, f:42,  kcal:534, fiber:27},
+  {id:'tahini',           name:'Tahini',               icon:'🫙', cat:'fat', tags:['vegan','gf','df','fat'],      p:17,  c:23, f:54,  kcal:595, fiber:9},
+  {id:'coconut_milk',     name:'Coconut milk',         icon:'🥥', cat:'fat', tags:['vegan','gf','df','fat'],      p:2.3, c:6,  f:24,  kcal:230, fiber:0},
+  {id:'coconut_cream',    name:'Coconut cream',        icon:'🥥', cat:'fat', tags:['vegan','gf','df','fat'],      p:2.7, c:6.7,f:32,  kcal:330, fiber:0},
+  // ── DAIRY & DAIRY-ALT ────────────────────────────────────────────────────
+  {id:'milk_whole',       name:'Whole milk',           icon:'🥛', cat:'dairy', tags:['gf','veg','breakfast','dairy'],   p:3.2, c:4.8, f:3.9, kcal:61,  fiber:0},
+  {id:'milk_skim',        name:'Skimmed milk',         icon:'🥛', cat:'dairy', tags:['gf','veg','breakfast','dairy'],   p:3.4, c:5,   f:0.2, kcal:35,  fiber:0},
+  {id:'oat_milk',         name:'Oat milk',             icon:'🥛', cat:'dairy', tags:['vegan','df','breakfast'],         p:0.5, c:7,   f:1.5, kcal:46,  fiber:0.5},
+  {id:'soy_milk',         name:'Soy milk',             icon:'🥛', cat:'dairy', tags:['vegan','df','breakfast'],         p:3.3, c:3.7, f:1.8, kcal:43,  fiber:0.4},
+  {id:'cheese_feta',      name:'Feta cheese',          icon:'🧀', cat:'dairy', tags:['gf','veg','dairy'],               p:14,  c:4,   f:21,  kcal:264, fiber:0},
+  {id:'mozzarella',       name:'Mozzarella',           icon:'🧀', cat:'dairy', tags:['gf','veg','dairy'],               p:22,  c:2,   f:22,  kcal:280, fiber:0},
+  {id:'parmesan',         name:'Parmesan',             icon:'🧀', cat:'dairy', tags:['gf','veg','dairy'],               p:38,  c:4,   f:27,  kcal:420, fiber:0},
+  {id:'quark',            name:'Quark',                icon:'🥛', cat:'dairy', tags:['gf','protein','veg','dairy'],     p:12,  c:4,   f:0.2, kcal:67,  fiber:0},
+  // ── SAUCES & CONDIMENTS ──────────────────────────────────────────────────
+  {id:'kaya_jam',         name:'Kaya jam',             icon:'🍯', cat:'sauce', tags:['veg','df','sauce'],              p:1,   c:38,  f:5,   kcal:199, fiber:0},
+  {id:'star_anise',        name:'Star anise (spice)',   icon:'⭐', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:0.5, c:5,   f:0.3, kcal:25,  fiber:1.5},
+  {id:'soy_sauce',        name:'Soy sauce',            icon:'🫙', cat:'sauce', tags:['vegan','df','sauce'],             p:8,   c:7,   f:0,   kcal:53,  fiber:0},
+  {id:'fish_sauce',       name:'Fish sauce',           icon:'🫙', cat:'sauce', tags:['gf','df','sauce','pesc'],         p:5,   c:1,   f:0,   kcal:25,  fiber:0},
+  {id:'oyster_sauce',     name:'Oyster sauce',         icon:'🫙', cat:'sauce', tags:['df','sauce','pesc'],              p:2,   c:18,  f:0.3, kcal:77,  fiber:0.1},
+  {id:'hoisin_sauce',     name:'Hoisin sauce',         icon:'🫙', cat:'sauce', tags:['df','sauce'],                     p:2,   c:37,  f:1.5, kcal:220, fiber:1.8},
+  {id:'tomato_sauce',     name:'Tomato sauce',         icon:'🍅', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:1.5, c:9,   f:0.4, kcal:29,  fiber:1.5},
+  {id:'hummus',           name:'Hummus',               icon:'🫘', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:5,   c:14,  f:10,  kcal:166, fiber:4},
+  {id:'sriracha',         name:'Sriracha',             icon:'🌶️', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:1,   c:8,   f:0.5, kcal:40,  fiber:0},
+  {id:'sweet_chili',      name:'Sweet chili sauce',    icon:'🌶️', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:0.5, c:30,  f:0,   kcal:122, fiber:0},
+  {id:'sambal',           name:'Sambal oelek',         icon:'🌶️', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:1,   c:6,   f:0.5, kcal:34,  fiber:1},
+  {id:'nam_prik',         name:'Thai chili paste',     icon:'🌶️', cat:'sauce', tags:['df','sauce'],                     p:2,   c:10,  f:2,   kcal:66,  fiber:1},
+  {id:'miso',             name:'Miso paste',           icon:'🫙', cat:'sauce', tags:['vegan','df','sauce'],             p:12,  c:26,  f:6,   kcal:199, fiber:5.4},
+  {id:'curry_paste_red',  name:'Red curry paste',      icon:'🌶️', cat:'sauce', tags:['gf','df','sauce'],                p:2,   c:8,   f:4,   kcal:74,  fiber:2},
+  {id:'curry_paste_green',name:'Green curry paste',    icon:'🌶️', cat:'sauce', tags:['gf','df','sauce'],                p:2,   c:6,   f:5,   kcal:73,  fiber:1.8},
+  {id:'massaman_paste',   name:'Massaman curry paste', icon:'🌶️', cat:'sauce', tags:['gf','df','sauce'],                p:2,   c:8,   f:5,   kcal:85,  fiber:2},
+  {id:'laksa_paste',      name:'Laksa paste',          icon:'🌶️', cat:'sauce', tags:['df','sauce','pesc'],              p:2,   c:7,   f:6,   kcal:90,  fiber:1.5},
+  {id:'rendang_paste',    name:'Rendang paste',        icon:'🌶️', cat:'sauce', tags:['gf','df','sauce'],                p:2,   c:8,   f:7,   kcal:103, fiber:2},
+  {id:'satay_sauce',      name:'Satay peanut sauce',   icon:'🥜', cat:'sauce', tags:['gf','df','sauce'],                p:6,   c:12,  f:10,  kcal:162, fiber:1.5},
+  {id:'kecap_manis',      name:'Kecap manis',          icon:'🫙', cat:'sauce', tags:['df','sauce'],                     p:1,   c:20,  f:0,   kcal:86,  fiber:0},
+  {id:'rice_vinegar',     name:'Rice vinegar',         icon:'🫙', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:0,   c:1,   f:0,   kcal:18,  fiber:0},
+  {id:'lime_juice',       name:'Lime juice',           icon:'🍋', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:0.3, c:8,   f:0.1, kcal:25,  fiber:0.3},
+  {id:'lemongrass',       name:'Lemongrass',           icon:'🌿', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:1.8, c:25,  f:0.5, kcal:99,  fiber:0},
+  {id:'galangal',         name:'Galangal',             icon:'🫚', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:1,   c:18,  f:1,   kcal:81,  fiber:2},
+  {id:'kaffir_lime_leaves',name:'Kaffir lime leaves',  icon:'🍃', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:1,   c:10,  f:0.5, kcal:50,  fiber:3},
+  {id:'tamarind',         name:'Tamarind paste',       icon:'🫙', cat:'sauce', tags:['vegan','gf','df','sauce'],        p:2.8, c:57,  f:0.6, kcal:239, fiber:5.1},
+  {id:'belacan',          name:'Belacan (shrimp paste)',icon:'🫙', cat:'sauce', tags:['gf','df','sauce','pesc'],         p:25,  c:4,   f:3,   kcal:186, fiber:0},
+];
+
+// =========================================================
+// MEAL TEMPLATES  (250 recipes — breakfast/lunch/dinner/snack)
+// =========================================================
+const MEAL_TEMPLATES = {
+  breakfast: [
+    // ── Western / Universal ──
+    {name:'Oatmeal with Eggs & Banana',     tags:['breakfast'],
+     items:[{id:'oats',g:80},{id:'banana',g:100},{id:'eggs',g:100},{id:'blueberries',g:60}]},
+    {name:'Greek Yogurt Parfait',           tags:['breakfast','veg'],
+     items:[{id:'greek_yogurt',g:200},{id:'oats',g:40},{id:'blueberries',g:80},{id:'chia_seeds',g:10}]},
+    {name:'Scrambled Eggs & Rye Toast',     tags:['breakfast'],
+     items:[{id:'eggs',g:150},{id:'bread_rye',g:70},{id:'spinach',g:60},{id:'olive_oil',g:8}]},
+    {name:'Egg White Omelette',             tags:['breakfast','lc'],
+     items:[{id:'egg_whites',g:200},{id:'mushrooms',g:100},{id:'bell_pepper',g:80},{id:'olive_oil',g:8}]},
+    {name:'Banana Peanut Butter Oats',      tags:['breakfast','vegan'],
+     items:[{id:'oats',g:80},{id:'banana',g:120},{id:'peanut_butter',g:20},{id:'chia_seeds',g:15}]},
+    {name:'Cottage Cheese Bowl',            tags:['breakfast','veg','lc'],
+     items:[{id:'cottage_cheese',g:200},{id:'blueberries',g:80},{id:'flax_seeds',g:10},{id:'strawberries',g:80}]},
+    {name:'Tofu Scramble',                  tags:['breakfast','vegan'],
+     items:[{id:'tofu_firm',g:200},{id:'spinach',g:80},{id:'mushrooms',g:80},{id:'olive_oil',g:10},{id:'soy_sauce',g:10}]},
+    {name:'Overnight Oats',                 tags:['breakfast','vegan'],
+     items:[{id:'oats',g:70},{id:'oat_milk',g:150},{id:'chia_seeds',g:15},{id:'blueberries',g:80},{id:'banana',g:80}]},
+    {name:'Kale & Egg Skillet',             tags:['breakfast','gf'],
+     items:[{id:'eggs',g:150},{id:'kale',g:100},{id:'mushrooms',g:80},{id:'olive_oil',g:10}]},
+    {name:'Tahini Oat Bowl',                tags:['breakfast','vegan'],
+     items:[{id:'oats',g:80},{id:'tahini',g:20},{id:'banana',g:100},{id:'flax_seeds',g:10}]},
+    {name:'Milk & Oats with Berries',       tags:['breakfast','veg'],
+     items:[{id:'oats',g:80},{id:'milk_whole',g:200},{id:'blueberries',g:80},{id:'chia_seeds',g:10}]},
+    {name:'Sunflower Yogurt Bowl',          tags:['breakfast','veg','gf'],
+     items:[{id:'greek_yogurt',g:200},{id:'sunflower_seeds',g:25},{id:'strawberries',g:100},{id:'oats',g:30}]},
+    {name:'Smoked Salmon Toast',            tags:['breakfast','pesc'],
+     items:[{id:'salmon',g:100},{id:'bread_whole',g:80},{id:'avocado',g:80}]},
+    {name:'Quark & Mango Bowl',             tags:['breakfast','veg','gf'],
+     items:[{id:'quark',g:200},{id:'mango',g:120},{id:'flax_seeds',g:10}]},
+    {name:'Egg & Avocado Toast',            tags:['breakfast','veg'],
+     items:[{id:'eggs',g:120},{id:'bread_whole',g:80},{id:'avocado',g:70}]},
+    {name:'Shiitake Omelette',              tags:['breakfast','veg','gf'],
+     items:[{id:'eggs',g:150},{id:'shiitake',g:100},{id:'spring_onion',g:30},{id:'sesame_oil',g:8}]},
+    {name:'Protein Pancakes',               tags:['breakfast','veg'],
+     items:[{id:'eggs',g:100},{id:'oats',g:60},{id:'banana',g:100},{id:'blueberries',g:60}]},
+    {name:'Sardine Toast',                  tags:['breakfast','pesc'],
+     items:[{id:'sardines',g:100},{id:'bread_rye',g:80},{id:'tomato',g:100}]},
+    // ── Southeast Asian Breakfast ──
+    {name:'Congee with Egg',                tags:['breakfast','gf','df'],
+     items:[{id:'congee_rice',g:200},{id:'eggs',g:100},{id:'ginger',g:10},{id:'spring_onion',g:20},{id:'soy_sauce',g:10}]},
+    {name:'Kaya Toast & Eggs',              tags:['breakfast','df'],
+     items:[{id:'bread_whole',g:80},{id:'kaya_jam',g:30},{id:'eggs',g:100},{id:'soy_sauce',g:8}]},
+    {name:'Nasi Lemak Base',                tags:['breakfast','gf','df'],
+     items:[{id:'jasmine_rice',g:120},{id:'eggs',g:100},{id:'cucumber',g:80},{id:'sambal',g:20}]},
+    {name:'Miso Soup & Rice',               tags:['breakfast','vegan','df'],
+     items:[{id:'congee_rice',g:150},{id:'miso',g:20},{id:'tofu_silken',g:100},{id:'spring_onion',g:20}]},
+    {name:'Vietnamese Egg Pho',             tags:['breakfast','gf','df'],
+     items:[{id:'rice_noodles',g:100},{id:'eggs',g:100},{id:'beansprouts',g:80},{id:'spring_onion',g:20}]},
+    {name:'Congee with Shrimp',             tags:['breakfast','gf','df','pesc'],
+     items:[{id:'congee_rice',g:200},{id:'shrimp',g:100},{id:'ginger',g:10},{id:'spring_onion',g:20}]},
+    {name:'Roti with Egg',                  tags:['breakfast','veg'],
+     items:[{id:'roti_prata',g:100},{id:'eggs',g:100},{id:'sambal',g:15}]},
+    {name:'Tempeh & Rice Porridge',         tags:['breakfast','vegan','gf','df'],
+     items:[{id:'congee_rice',g:150},{id:'tempeh',g:80},{id:'kecap_manis',g:10},{id:'spring_onion',g:20}]},
+    {name:'Dragon Fruit Oat Bowl',          tags:['breakfast','vegan','gf'],
+     items:[{id:'oats',g:70},{id:'dragon_fruit',g:120},{id:'chia_seeds',g:15},{id:'coconut_milk',g:60}]},
+    {name:'Mango & Coconut Oats',           tags:['breakfast','vegan'],
+     items:[{id:'oats',g:80},{id:'mango',g:120},{id:'coconut_milk',g:80},{id:'chia_seeds',g:10}]},
+  ],
+  lunch: [
+    // ── European / Universal ──
+    {name:'Chicken Rice Bowl',              tags:[],
+     items:[{id:'chicken_breast',g:200},{id:'white_rice',g:100},{id:'broccoli',g:120},{id:'olive_oil',g:10}]},
+    {name:'Salmon & Quinoa',               tags:['pesc'],
+     items:[{id:'salmon',g:180},{id:'quinoa',g:90},{id:'asparagus',g:120},{id:'olive_oil',g:10}]},
+    {name:'Beef & Sweet Potato',           tags:[],
+     items:[{id:'beef_lean',g:180},{id:'sweet_potato',g:180},{id:'spinach',g:80},{id:'olive_oil',g:8}]},
+    {name:'Pork & Pasta',                  tags:[],
+     items:[{id:'pork_loin',g:180},{id:'pasta_whole',g:100},{id:'tomato_sauce',g:80},{id:'onion',g:60}]},
+    {name:'Tuna Rice Salad',               tags:['pesc'],
+     items:[{id:'tuna_can',g:160},{id:'brown_rice',g:100},{id:'cucumber',g:100},{id:'tomato',g:80},{id:'olive_oil',g:10}]},
+    {name:'Lentil Dal & Rice',             tags:['vegan'],
+     items:[{id:'lentils',g:180},{id:'basmati_rice',g:100},{id:'spinach',g:80},{id:'olive_oil',g:10}]},
+    {name:'Chickpea Stir-Fry',             tags:['vegan'],
+     items:[{id:'chickpeas',g:200},{id:'brown_rice',g:100},{id:'zucchini',g:120},{id:'sesame_oil',g:10},{id:'soy_sauce',g:12}]},
+    {name:'Shrimp Fried Rice',             tags:['pesc','gf','df'],
+     items:[{id:'shrimp',g:150},{id:'jasmine_rice',g:100},{id:'eggs',g:60},{id:'peas',g:60},{id:'carrot',g:50},{id:'sesame_oil',g:10},{id:'soy_sauce',g:12}]},
+    {name:'Pork Loin & Buckwheat',         tags:[],
+     items:[{id:'pork_loin',g:180},{id:'buckwheat',g:100},{id:'cabbage',g:120},{id:'olive_oil',g:10}]},
+    {name:'Tofu Soba Bowl',                tags:['vegan'],
+     items:[{id:'tofu_firm',g:200},{id:'soba_noodles',g:100},{id:'bok_choy',g:120},{id:'sesame_oil',g:10},{id:'soy_sauce',g:12}]},
+    {name:'Beef Sirloin & Potato',         tags:[],
+     items:[{id:'beef_sirloin',g:180},{id:'potato',g:200},{id:'broccoli',g:100},{id:'olive_oil',g:10}]},
+    {name:'Cod & Rice Noodles',            tags:['pesc','gf','df'],
+     items:[{id:'cod',g:200},{id:'rice_noodles',g:100},{id:'bok_choy',g:120},{id:'sesame_oil',g:8}]},
+    {name:'Tempeh Stir-Fry',               tags:['vegan'],
+     items:[{id:'tempeh',g:180},{id:'brown_rice',g:100},{id:'bell_pepper',g:100},{id:'sesame_oil',g:10},{id:'soy_sauce',g:10}]},
+    {name:'Chicken Thigh & Corn',          tags:[],
+     items:[{id:'chicken_thigh',g:200},{id:'sweet_potato',g:160},{id:'corn',g:80},{id:'olive_oil',g:10}]},
+    {name:'Black Bean Rice Bowl',          tags:['vegan','gf'],
+     items:[{id:'black_beans',g:200},{id:'brown_rice',g:100},{id:'corn',g:80},{id:'olive_oil',g:10}]},
+    {name:'Pasta Arrabiata & Beef',        tags:[],
+     items:[{id:'beef_lean',g:160},{id:'pasta_white',g:100},{id:'tomato_sauce',g:80},{id:'onion',g:60}]},
+    {name:'Kale Caesar Chicken',           tags:['gf'],
+     items:[{id:'chicken_breast',g:200},{id:'kale',g:120},{id:'cheese_feta',g:40},{id:'olive_oil',g:12}]},
+    {name:'Mozzarella Pasta Bake',         tags:['veg'],
+     items:[{id:'pasta_white',g:100},{id:'tomato_sauce',g:80},{id:'mozzarella',g:60},{id:'spinach',g:80}]},
+    {name:'Duck Fried Rice',               tags:['gf','df'],
+     items:[{id:'duck_breast',g:140},{id:'jasmine_rice',g:100},{id:'eggs',g:60},{id:'peas',g:60},{id:'sesame_oil',g:10},{id:'soy_sauce',g:10}]},
+    {name:'Tilapia & Quinoa',              tags:['pesc','gf','df'],
+     items:[{id:'tilapia',g:200},{id:'quinoa',g:90},{id:'zucchini',g:120},{id:'olive_oil',g:10}]},
+    {name:'Sea Bass & Sweet Potato',       tags:['pesc','gf','df'],
+     items:[{id:'sea_bass',g:180},{id:'sweet_potato',g:160},{id:'asparagus',g:100},{id:'olive_oil',g:10}]},
+    {name:'Lamb & Brown Rice',             tags:['gf','df'],
+     items:[{id:'lamb_leg',g:180},{id:'brown_rice',g:100},{id:'broccoli',g:120},{id:'olive_oil',g:10}]},
+    {name:'Kidney Bean Bowl',              tags:['vegan','gf'],
+     items:[{id:'kidney_beans',g:200},{id:'brown_rice',g:100},{id:'bell_pepper',g:100},{id:'olive_oil',g:10}]},
+    {name:'Mung Bean Dal',                 tags:['vegan','gf'],
+     items:[{id:'mung_beans',g:180},{id:'basmati_rice',g:100},{id:'spinach',g:80},{id:'coconut_oil',g:8}]},
+    {name:'Mackerel & Potato',             tags:['pesc','gf','df'],
+     items:[{id:'mackerel',g:160},{id:'potato',g:200},{id:'cabbage',g:120},{id:'olive_oil',g:10}]},
+    {name:'Chicken Mince Bowl',            tags:['gf','df'],
+     items:[{id:'chicken_mince',g:200},{id:'jasmine_rice',g:120},{id:'broccoli',g:100},{id:'sesame_oil',g:8}]},
+    {name:'Beef Brisket & Noodles',        tags:['df'],
+     items:[{id:'beef_brisket',g:160},{id:'udon_noodles',g:100},{id:'bok_choy',g:120},{id:'soy_sauce',g:12}]},
+    {name:'Crab Fried Rice',               tags:['pesc','gf','df'],
+     items:[{id:'crab',g:130},{id:'jasmine_rice',g:110},{id:'eggs',g:60},{id:'spring_onion',g:30},{id:'sesame_oil',g:10},{id:'soy_sauce',g:10}]},
+    {name:'Clam & Glass Noodles',          tags:['pesc','gf','df'],
+     items:[{id:'clams',g:200},{id:'glass_noodles',g:80},{id:'ginger',g:10},{id:'soy_sauce',g:12}]},
+    // ── Southeast Asian Lunch ──
+    {name:'Hainanese Chicken Rice',        tags:['gf','df'],
+     items:[{id:'chicken_breast',g:200},{id:'jasmine_rice',g:130},{id:'cucumber',g:80},{id:'ginger',g:10},{id:'sesame_oil',g:8}]},
+    {name:'Char Kway Teow',               tags:['pesc','df'],
+     items:[{id:'rice_noodles',g:130},{id:'shrimp',g:90},{id:'eggs',g:60},{id:'beansprouts',g:70},{id:'spring_onion',g:30},{id:'soy_sauce',g:12},{id:'sesame_oil',g:8}]},
+    {name:'Laksa Chicken',                 tags:['gf','df'],
+     items:[{id:'chicken_breast',g:180},{id:'rice_noodles',g:100},{id:'coconut_milk',g:80},{id:'laksa_paste',g:30},{id:'beansprouts',g:60},{id:'spring_onion',g:20}]},
+    {name:'Nasi Goreng',                   tags:['gf','df'],
+     items:[{id:'jasmine_rice',g:150},{id:'chicken_breast',g:150},{id:'eggs',g:60},{id:'kecap_manis',g:15},{id:'sambal',g:15}]},
+    {name:'Pad Thai Chicken',              tags:['gf','df'],
+     items:[{id:'rice_noodles',g:120},{id:'chicken_breast',g:160},{id:'beansprouts',g:80},{id:'peanuts',g:20},{id:'tamarind',g:15},{id:'fish_sauce',g:12},{id:'lime_juice',g:15}]},
+    {name:'Pad Thai Shrimp',               tags:['pesc','gf','df'],
+     items:[{id:'rice_noodles',g:120},{id:'shrimp',g:180},{id:'beansprouts',g:80},{id:'peanuts',g:20},{id:'tamarind',g:15},{id:'fish_sauce',g:12},{id:'lime_juice',g:15}]},
+    {name:'Green Curry Chicken',           tags:['gf','df'],
+     items:[{id:'chicken_breast',g:200},{id:'jasmine_rice',g:120},{id:'zucchini',g:100},{id:'coconut_milk',g:80},{id:'curry_paste_green',g:25}]},
+    {name:'Red Curry Tofu',                tags:['vegan','gf','df'],
+     items:[{id:'tofu_firm',g:200},{id:'jasmine_rice',g:120},{id:'bell_pepper',g:100},{id:'coconut_milk',g:80},{id:'curry_paste_red',g:25}]},
+    {name:'Massaman Beef Curry',           tags:['gf','df'],
+     items:[{id:'beef_lean',g:180},{id:'potato',g:150},{id:'jasmine_rice',g:100},{id:'coconut_milk',g:80},{id:'massaman_paste',g:25}]},
+    {name:'Som Tum Chicken',               tags:['gf','df'],
+     items:[{id:'chicken_breast',g:180},{id:'jasmine_rice',g:120},{id:'carrot',g:60},{id:'long_bean',g:60},{id:'fish_sauce',g:10},{id:'lime_juice',g:15}]},
+    {name:'Vietnamese Lemongrass Chicken', tags:['gf','df'],
+     items:[{id:'chicken_thigh',g:200},{id:'jasmine_rice',g:120},{id:'lemongrass',g:20},{id:'garlic',g:10},{id:'fish_sauce',g:12}]},
+    {name:'Bun Cha (Pork Rice Noodle)',    tags:['gf','df'],
+     items:[{id:'pork_mince',g:180},{id:'rice_noodles',g:100},{id:'beansprouts',g:80},{id:'fish_sauce',g:12},{id:'lime_juice',g:15}]},
+    {name:'Rendang Beef',                  tags:['gf','df'],
+     items:[{id:'beef_lean',g:180},{id:'jasmine_rice',g:120},{id:'coconut_cream',g:60},{id:'rendang_paste',g:30}]},
+    {name:'Satay Chicken & Rice',          tags:['gf','df'],
+     items:[{id:'chicken_breast',g:200},{id:'jasmine_rice',g:120},{id:'cucumber',g:80},{id:'satay_sauce',g:40},{id:'garlic',g:8}]},
+    {name:'Char Siu Rice',                 tags:['gf','df'],
+     items:[{id:'char_siu',g:180},{id:'jasmine_rice',g:130},{id:'choy_sum',g:120},{id:'oyster_sauce',g:15},{id:'garlic',g:8}]},
+    {name:'Tom Yum Shrimp & Rice',         tags:['pesc','gf','df'],
+     items:[{id:'shrimp',g:180},{id:'jasmine_rice',g:120},{id:'mushrooms',g:80},{id:'lemongrass',g:20},{id:'galangal',g:10},{id:'lime_juice',g:15}]},
+    {name:'Kangkong Beef Stir-Fry',        tags:['gf','df'],
+     items:[{id:'beef_sirloin',g:180},{id:'kangkong',g:150},{id:'jasmine_rice',g:100},{id:'oyster_sauce',g:15},{id:'garlic',g:10}]},
+    {name:'Mee Goreng Chicken',            tags:['df'],
+     items:[{id:'udon_noodles',g:150},{id:'chicken_breast',g:160},{id:'beansprouts',g:80},{id:'kecap_manis',g:15},{id:'sambal',g:15},{id:'garlic',g:8}]},
+    {name:'Pineapple Fried Rice',          tags:['pesc','gf','df'],
+     items:[{id:'jasmine_rice',g:130},{id:'shrimp',g:100},{id:'eggs',g:60},{id:'pineapple',g:80},{id:'cashews',g:20},{id:'fish_sauce',g:10}]},
+    {name:'Adobo Chicken & Rice',          tags:['gf','df'],
+     items:[{id:'chicken_thigh',g:200},{id:'jasmine_rice',g:120},{id:'rice_vinegar',g:15},{id:'soy_sauce',g:15},{id:'garlic',g:10}]},
+    {name:'Bitter Gourd Pork Stir-Fry',    tags:['gf','df'],
+     items:[{id:'pork_loin',g:180},{id:'bitter_gourd',g:150},{id:'jasmine_rice',g:120},{id:'soy_sauce',g:12},{id:'garlic',g:10}]},
+    {name:'Tofu Laksa',                    tags:['vegan','df'],
+     items:[{id:'tofu_firm',g:200},{id:'rice_noodles',g:100},{id:'coconut_milk',g:80},{id:'laksa_paste',g:30},{id:'beansprouts',g:60},{id:'spring_onion',g:20}]},
+    {name:'Squid Stir-Fry & Rice',         tags:['pesc','gf','df'],
+     items:[{id:'squid',g:180},{id:'jasmine_rice',g:120},{id:'bell_pepper',g:100},{id:'sambal',g:20},{id:'garlic',g:10}]},
+    {name:'Gado Gado',                     tags:['vegan','gf','df'],
+     items:[{id:'tofu_firm',g:150},{id:'long_bean',g:100},{id:'carrot',g:80},{id:'beansprouts',g:80},{id:'satay_sauce',g:50},{id:'lime_juice',g:12}]},
+    {name:'Nyonya Assam Fish',             tags:['pesc','gf','df'],
+     items:[{id:'tilapia',g:200},{id:'jasmine_rice',g:120},{id:'tamarind',g:20},{id:'lemongrass',g:15},{id:'garlic',g:8}]},
+    {name:'Lotus Root Pork Soup & Rice',   tags:['gf','df'],
+     items:[{id:'pork_shoulder',g:160},{id:'lotus_root',g:150},{id:'jasmine_rice',g:100}]},
+    {name:'Vietnamese Beef Pho',           tags:['gf','df'],
+     items:[{id:'beef_sirloin',g:180},{id:'rice_noodles',g:120},{id:'beansprouts',g:80},{id:'star_anise',g:3},{id:'spring_onion',g:20},{id:'lime_juice',g:10}]},
+    {name:'Claypot Chicken Rice',          tags:['gf','df'],
+     items:[{id:'chicken_thigh',g:200},{id:'jasmine_rice',g:130},{id:'shiitake',g:80},{id:'garlic',g:8},{id:'soy_sauce',g:12},{id:'sesame_oil',g:8}]},
+    {name:'Mango Shrimp Rice Paper Rolls', tags:['pesc','gf','df'],
+     items:[{id:'shrimp',g:150},{id:'rice_paper',g:60},{id:'mango',g:100},{id:'beansprouts',g:80},{id:'fish_sauce',g:10}]},
+    {name:'Beef Bulgogi Bowl',             tags:['gf','df'],
+     items:[{id:'beef_sirloin',g:180},{id:'jasmine_rice',g:120},{id:'spring_onion',g:30},{id:'garlic',g:8},{id:'sesame_oil',g:10},{id:'soy_sauce',g:15}]},
+    {name:'Chicken Udon Noodle Soup',      tags:['df'],
+     items:[{id:'chicken_breast',g:180},{id:'udon_noodles',g:120},{id:'bok_choy',g:100},{id:'miso',g:20},{id:'ginger',g:10}]},
+    {name:'Pork Meatball Rice',            tags:['gf','df'],
+     items:[{id:'pork_mince',g:180},{id:'jasmine_rice',g:120},{id:'choy_sum',g:120},{id:'oyster_sauce',g:15}]},
+    {name:'Sardine Curry & Rice',          tags:['pesc','gf','df'],
+     items:[{id:'sardines',g:160},{id:'jasmine_rice',g:120},{id:'curry_paste_red',g:20},{id:'coconut_milk',g:60}]},
+    {name:'Lamb Kofta & Rice',             tags:['gf','df'],
+     items:[{id:'lamb_mince',g:180},{id:'basmati_rice',g:120},{id:'cucumber',g:80},{id:'tomato',g:80}]},
+    {name:'Mussel & Noodle Bowl',          tags:['pesc','gf','df'],
+     items:[{id:'mussels',g:200},{id:'rice_noodles',g:100},{id:'bok_choy',g:100},{id:'garlic',g:10},{id:'soy_sauce',g:12}]},
+    {name:'Duck Congee',                   tags:['gf','df'],
+     items:[{id:'duck_breast',g:160},{id:'congee_rice',g:200},{id:'ginger',g:10},{id:'spring_onion',g:20}]},
+    {name:'Chicken Satay & Quinoa',        tags:['gf','df'],
+     items:[{id:'chicken_breast',g:200},{id:'quinoa',g:100},{id:'satay_sauce',g:40},{id:'cucumber',g:80}]},
+    {name:'Anchovies Fried Rice',          tags:['pesc','gf','df'],
+     items:[{id:'anchovies',g:40},{id:'jasmine_rice',g:150},{id:'eggs',g:100},{id:'sambal',g:20},{id:'spring_onion',g:30}]},
+    {name:'Edamame & Salmon Bowl',         tags:['pesc','gf','df'],
+     items:[{id:'salmon',g:180},{id:'jasmine_rice',g:100},{id:'edamame',g:100},{id:'soy_sauce',g:10},{id:'sesame_oil',g:8}]},
+    {name:'Taro & Chicken Soup',           tags:['gf','df'],
+     items:[{id:'chicken_breast',g:180},{id:'taro',g:150},{id:'jasmine_rice',g:100},{id:'ginger',g:10}]},
+    {name:'Bamboo Shoot Pork Stir-Fry',    tags:['gf','df'],
+     items:[{id:'pork_loin',g:180},{id:'bamboo_shoots',g:120},{id:'jasmine_rice',g:120},{id:'garlic',g:8},{id:'oyster_sauce',g:15}]},
+    {name:'Daikon & Beef Soup',            tags:['gf','df'],
+     items:[{id:'beef_brisket',g:160},{id:'daikon',g:150},{id:'jasmine_rice',g:100},{id:'garlic',g:8},{id:'soy_sauce',g:12}]},
+    {name:'Green Lentil Dhal',             tags:['vegan','gf'],
+     items:[{id:'lentils_green',g:180},{id:'basmati_rice',g:100},{id:'spinach',g:80},{id:'coconut_oil',g:8}]},
+  ],
+  dinner: [
+    // ── European / Universal ──
+    {name:'Baked Salmon & Veggies',        tags:['pesc'],
+     items:[{id:'salmon',g:200},{id:'broccoli',g:150},{id:'carrot',g:100},{id:'olive_oil',g:12}]},
+    {name:'Chicken & Roasted Potato',      tags:[],
+     items:[{id:'chicken_breast',g:200},{id:'potato',g:200},{id:'zucchini',g:120},{id:'olive_oil',g:12}]},
+    {name:'Duck & Soba Noodles',           tags:[],
+     items:[{id:'duck_breast',g:180},{id:'soba_noodles',g:90},{id:'bok_choy',g:120},{id:'sesame_oil',g:8}]},
+    {name:'Beef Bowl with Eggplant',       tags:[],
+     items:[{id:'beef_lean',g:180},{id:'brown_rice',g:100},{id:'eggplant',g:150},{id:'olive_oil',g:12}]},
+    {name:'Shrimp & Jasmine Rice',         tags:['pesc','gf'],
+     items:[{id:'shrimp',g:200},{id:'jasmine_rice',g:120},{id:'bok_choy',g:120},{id:'sesame_oil',g:10},{id:'soy_sauce',g:10}]},
+    {name:'Lentil & Sweet Potato Soup',    tags:['vegan','gf'],
+     items:[{id:'lentils',g:200},{id:'sweet_potato',g:180},{id:'spinach',g:80},{id:'olive_oil',g:10}]},
+    {name:'Tofu Coconut Curry',            tags:['vegan','gf'],
+     items:[{id:'tofu_firm',g:200},{id:'basmati_rice',g:100},{id:'zucchini',g:120},{id:'coconut_oil',g:10}]},
+    {name:'Pork & Soba Noodles',           tags:[],
+     items:[{id:'pork_loin',g:160},{id:'soba_noodles',g:100},{id:'cabbage',g:120},{id:'sesame_oil',g:10}]},
+    {name:'Cod Fillet & Quinoa',           tags:['pesc','gf'],
+     items:[{id:'cod',g:200},{id:'quinoa',g:100},{id:'asparagus',g:120},{id:'olive_oil',g:10}]},
+    {name:'Chickpea & Eggplant Bake',      tags:['vegan','gf'],
+     items:[{id:'chickpeas',g:180},{id:'eggplant',g:160},{id:'tomato',g:120},{id:'olive_oil',g:12}]},
+    {name:'Chicken Thigh Stir-Fry',        tags:[],
+     items:[{id:'chicken_thigh',g:180},{id:'rice_noodles',g:100},{id:'bell_pepper',g:100},{id:'sesame_oil',g:10},{id:'soy_sauce',g:12}]},
+    {name:'Black Bean & Kale Stew',        tags:['vegan','gf'],
+     items:[{id:'black_beans',g:200},{id:'kale',g:120},{id:'sweet_potato',g:160},{id:'olive_oil',g:12}]},
+    {name:'Mozzarella Chicken Bake',       tags:['gf'],
+     items:[{id:'chicken_breast',g:200},{id:'mozzarella',g:50},{id:'tomato',g:150},{id:'zucchini',g:120},{id:'olive_oil',g:10}]},
+    {name:'Beef & Black Bean Bowl',        tags:['gf','df'],
+     items:[{id:'beef_sirloin',g:160},{id:'black_beans',g:120},{id:'brown_rice',g:100},{id:'onion',g:60},{id:'olive_oil',g:10}]},
+    {name:'Duck Breast & Potato',          tags:['gf','df'],
+     items:[{id:'duck_breast',g:180},{id:'potato',g:180},{id:'kale',g:100},{id:'olive_oil',g:10}]},
+    {name:'Feta Salmon & Quinoa',          tags:['pesc','gf'],
+     items:[{id:'salmon',g:180},{id:'quinoa',g:90},{id:'cheese_feta',g:40},{id:'spinach',g:100},{id:'olive_oil',g:8}]},
+    {name:'Tahini Tofu Bowl',              tags:['vegan','gf'],
+     items:[{id:'tofu_firm',g:200},{id:'quinoa',g:90},{id:'tahini',g:25},{id:'kale',g:100}]},
+    {name:'Lamb Leg & Vegetables',         tags:['gf','df'],
+     items:[{id:'lamb_leg',g:200},{id:'potato',g:180},{id:'asparagus',g:100},{id:'olive_oil',g:12}]},
+    {name:'Tilapia Tomato Bake',           tags:['pesc','gf','df'],
+     items:[{id:'tilapia',g:200},{id:'tomato',g:150},{id:'zucchini',g:120},{id:'olive_oil',g:12}]},
+    {name:'Pork Belly & Napa Cabbage',     tags:['gf','df'],
+     items:[{id:'pork_belly',g:150},{id:'napa_cabbage',g:200},{id:'brown_rice',g:100},{id:'soy_sauce',g:12}]},
+    {name:'Chicken Mince & Udon',          tags:['df'],
+     items:[{id:'chicken_mince',g:180},{id:'udon_noodles',g:120},{id:'choy_sum',g:100},{id:'oyster_sauce',g:15}]},
+    {name:'Mackerel & Brown Rice',         tags:['pesc','gf','df'],
+     items:[{id:'mackerel',g:180},{id:'brown_rice',g:100},{id:'daikon',g:120},{id:'soy_sauce',g:12}]},
+    {name:'Mussel & Tomato Pasta',         tags:['pesc','df'],
+     items:[{id:'mussels',g:200},{id:'pasta_white',g:100},{id:'tomato_sauce',g:80},{id:'garlic',g:10}]},
+    {name:'Sardine & Buckwheat',           tags:['pesc','gf','df'],
+     items:[{id:'sardines',g:160},{id:'buckwheat',g:100},{id:'spinach',g:100},{id:'olive_oil',g:10}]},
+    {name:'Kidney Bean Stew',              tags:['vegan','gf'],
+     items:[{id:'kidney_beans',g:200},{id:'sweet_potato',g:160},{id:'spinach',g:80},{id:'olive_oil',g:10}]},
+    {name:'Crab & Glass Noodles',          tags:['pesc','gf','df'],
+     items:[{id:'crab',g:180},{id:'glass_noodles',g:90},{id:'bok_choy',g:120},{id:'garlic',g:10},{id:'oyster_sauce',g:12}]},
+    {name:'Beef Ribeye & Broccoli',        tags:['gf','df','lc'],
+     items:[{id:'beef_ribeye',g:180},{id:'broccoli',g:180},{id:'garlic',g:10},{id:'sesame_oil',g:8}]},
+    {name:'Squid & Pasta',                 tags:['pesc','df'],
+     items:[{id:'squid',g:180},{id:'pasta_whole',g:100},{id:'tomato_sauce',g:80},{id:'garlic',g:10}]},
+    {name:'Anchovies & Zucchini Pasta',    tags:['pesc','df'],
+     items:[{id:'anchovies',g:50},{id:'pasta_whole',g:100},{id:'zucchini',g:150},{id:'olive_oil',g:12}]},
+    {name:'Lamb Mince & Lentils',          tags:['gf','df'],
+     items:[{id:'lamb_mince',g:180},{id:'lentils_green',g:120},{id:'spinach',g:80},{id:'olive_oil',g:10}]},
+    // ── Southeast Asian Dinner ──
+    {name:'Hainanese Chicken (Dinner)',    tags:['gf','df'],
+     items:[{id:'chicken_breast',g:220},{id:'jasmine_rice',g:120},{id:'cucumber',g:80},{id:'ginger',g:10}]},
+    {name:'Thai Green Curry Chicken',      tags:['gf','df'],
+     items:[{id:'chicken_thigh',g:200},{id:'jasmine_rice',g:110},{id:'bamboo_shoots',g:100},{id:'coconut_milk',g:80},{id:'curry_paste_green',g:30}]},
+    {name:'Beef Rendang',                  tags:['gf','df'],
+     items:[{id:'beef_lean',g:200},{id:'jasmine_rice',g:110},{id:'coconut_cream',g:60},{id:'rendang_paste',g:35}]},
+    {name:'Massaman Lamb Curry',           tags:['gf','df'],
+     items:[{id:'lamb_leg',g:200},{id:'potato',g:150},{id:'jasmine_rice',g:100},{id:'coconut_milk',g:80},{id:'massaman_paste',g:30}]},
+    {name:'Tom Yum Seafood',               tags:['pesc','gf','df'],
+     items:[{id:'shrimp',g:150},{id:'squid',g:100},{id:'jasmine_rice',g:120},{id:'mushrooms',g:80},{id:'lemongrass',g:20},{id:'galangal',g:10},{id:'lime_juice',g:15}]},
+    {name:'Pork Belly Char Siu Style',     tags:['gf','df'],
+     items:[{id:'pork_belly',g:180},{id:'jasmine_rice',g:120},{id:'choy_sum',g:120},{id:'garlic',g:8},{id:'hoisin_sauce',g:20}]},
+    {name:'Laksa Prawn',                   tags:['pesc','gf','df'],
+     items:[{id:'shrimp',g:200},{id:'rice_noodles',g:110},{id:'coconut_milk',g:80},{id:'laksa_paste',g:35},{id:'beansprouts',g:60},{id:'spring_onion',g:20}]},
+    {name:'Nasi Goreng Kampung',           tags:['gf','df'],
+     items:[{id:'jasmine_rice',g:150},{id:'chicken_thigh',g:160},{id:'eggs',g:60},{id:'sambal',g:20},{id:'kecap_manis',g:15}]},
+    {name:'Chili Crab & Rice',             tags:['pesc','gf','df'],
+     items:[{id:'crab',g:200},{id:'jasmine_rice',g:120},{id:'sambal',g:25},{id:'garlic',g:10}]},
+    {name:'Oyster Mushroom Tofu Stir-Fry', tags:['vegan','gf','df'],
+     items:[{id:'tofu_firm',g:200},{id:'oyster_mushroom',g:150},{id:'jasmine_rice',g:110},{id:'oyster_sauce',g:15},{id:'garlic',g:10}]},
+    {name:'Ginger Steamed Sea Bass',       tags:['pesc','gf','df'],
+     items:[{id:'sea_bass',g:220},{id:'jasmine_rice',g:120},{id:'ginger',g:15},{id:'spring_onion',g:30},{id:'soy_sauce',g:12}]},
+    {name:'Vietnamese Lemongrass Pork',    tags:['gf','df'],
+     items:[{id:'pork_mince',g:180},{id:'jasmine_rice',g:120},{id:'lemongrass',g:20},{id:'garlic',g:10},{id:'fish_sauce',g:12},{id:'lime_juice',g:12}]},
+    {name:'Pad See Ew Beef',               tags:['df'],
+     items:[{id:'beef_sirloin',g:180},{id:'rice_noodles',g:120},{id:'choy_sum',g:100},{id:'oyster_sauce',g:15},{id:'soy_sauce',g:10}]},
+    {name:'Mango Duck Stir-Fry',           tags:['gf','df'],
+     items:[{id:'duck_breast',g:180},{id:'jasmine_rice',g:110},{id:'mango',g:80},{id:'sesame_oil',g:8},{id:'soy_sauce',g:10}]},
+    {name:'Kangkong Belacan Tofu',         tags:['vegan','gf','df'],
+     items:[{id:'tofu_firm',g:180},{id:'kangkong',g:160},{id:'jasmine_rice',g:110},{id:'belacan',g:10},{id:'garlic',g:10}]},
+    {name:'Teochew Steamed Fish',          tags:['pesc','gf','df'],
+     items:[{id:'tilapia',g:220},{id:'jasmine_rice',g:120},{id:'tomato',g:100},{id:'ginger',g:15},{id:'soy_sauce',g:12},{id:'sesame_oil',g:6}]},
+    {name:'Satay Beef Skewer & Rice',      tags:['gf','df'],
+     items:[{id:'beef_sirloin',g:200},{id:'jasmine_rice',g:110},{id:'satay_sauce',g:45},{id:'cucumber',g:80},{id:'garlic',g:8}]},
+    {name:'Claypot Tofu & Mushrooms',      tags:['vegan','gf','df'],
+     items:[{id:'tofu_firm',g:200},{id:'shiitake',g:120},{id:'bamboo_shoots',g:100},{id:'jasmine_rice',g:110},{id:'garlic',g:8},{id:'oyster_sauce',g:15}]},
+    {name:'Bak Kut Teh (Pork Rib Soup)',   tags:['gf','df'],
+     items:[{id:'pork_shoulder',g:200},{id:'jasmine_rice',g:120},{id:'mushrooms',g:80},{id:'garlic',g:10},{id:'soy_sauce',g:12}]},
+    {name:'Prawn Tom Kha',                 tags:['pesc','gf','df'],
+     items:[{id:'shrimp',g:200},{id:'coconut_milk',g:100},{id:'jasmine_rice',g:110},{id:'galangal',g:15},{id:'lemongrass',g:20},{id:'kaffir_lime_leaves',g:5}]},
+    {name:'Spicy Clam Stir-Fry',           tags:['pesc','gf','df'],
+     items:[{id:'clams',g:200},{id:'jasmine_rice',g:120},{id:'sambal',g:25},{id:'garlic',g:10},{id:'lime_juice',g:12}]},
+    {name:'Chicken Adobo Filipino Style',  tags:['gf','df'],
+     items:[{id:'chicken_thigh',g:220},{id:'jasmine_rice',g:120},{id:'rice_vinegar',g:20},{id:'soy_sauce',g:15},{id:'garlic',g:10}]},
+    {name:'Beef Pho',                      tags:['gf','df'],
+     items:[{id:'beef_brisket',g:180},{id:'rice_noodles',g:120},{id:'beansprouts',g:80},{id:'star_anise',g:3},{id:'spring_onion',g:20},{id:'lime_juice',g:12}]},
+    {name:'Galangal Chicken Soup',         tags:['gf','df'],
+     items:[{id:'chicken_breast',g:200},{id:'jasmine_rice',g:110},{id:'galangal',g:20},{id:'lemongrass',g:15},{id:'kaffir_lime_leaves',g:5},{id:'coconut_milk',g:60}]},
+    {name:'Anchovy Fried Rice (Nasi)',     tags:['pesc','gf','df'],
+     items:[{id:'anchovies',g:50},{id:'jasmine_rice',g:150},{id:'eggs',g:100},{id:'sambal',g:20},{id:'long_bean',g:80}]},
+    {name:'Salmon Teriyaki & Rice',        tags:['pesc','gf','df'],
+     items:[{id:'salmon',g:200},{id:'jasmine_rice',g:120},{id:'broccoli',g:100},{id:'soy_sauce',g:12},{id:'sesame_oil',g:8}]},
+    {name:'Tempeh Rendang',                tags:['vegan','gf','df'],
+     items:[{id:'tempeh',g:200},{id:'jasmine_rice',g:110},{id:'coconut_cream',g:60},{id:'rendang_paste',g:30}]},
+    {name:'Mee Siam',                      tags:['vegan','gf','df'],
+     items:[{id:'rice_noodles',g:120},{id:'tofu_firm',g:150},{id:'beansprouts',g:80},{id:'tamarind',g:15},{id:'sambal',g:20},{id:'garlic',g:8}]},
+    {name:'Lotus Root Soup Chicken',       tags:['gf','df'],
+     items:[{id:'chicken_breast',g:180},{id:'lotus_root',g:150},{id:'jasmine_rice',g:110},{id:'garlic',g:8},{id:'soy_sauce',g:10}]},
+    {name:'Sweet & Sour Pork',             tags:['gf','df'],
+     items:[{id:'pork_loin',g:180},{id:'jasmine_rice',g:120},{id:'bell_pepper',g:100},{id:'pineapple',g:80},{id:'garlic',g:8},{id:'rice_vinegar',g:15}]},
+    {name:'Chili Beef & Noodles',          tags:['df'],
+     items:[{id:'beef_lean',g:180},{id:'udon_noodles',g:120},{id:'napa_cabbage',g:100},{id:'sambal',g:20},{id:'garlic',g:8},{id:'soy_sauce',g:12}]},
+  ],
+  snack: [
+    {name:'Greek Yogurt & Fruit',          tags:['veg','gf'],
+     items:[{id:'greek_yogurt',g:150},{id:'banana',g:80}]},
+    {name:'Rice Cakes & Peanut Butter',    tags:['vegan'],
+     items:[{id:'bread_whole',g:40},{id:'peanut_butter',g:20}]},
+    {name:'Almonds & Apple',               tags:['vegan','gf'],
+     items:[{id:'almonds',g:30},{id:'apple',g:140}]},
+    {name:'Hummus & Veggies',              tags:['vegan','gf'],
+     items:[{id:'hummus',g:80},{id:'cucumber',g:100},{id:'bell_pepper',g:80}]},
+    {name:'Cottage Cheese & Berries',      tags:['veg','gf'],
+     items:[{id:'cottage_cheese',g:150},{id:'strawberries',g:100}]},
+    {name:'Boiled Eggs',                   tags:['gf','df','lc'],
+     items:[{id:'eggs',g:100}]},
+    {name:'Edamame Bowl',                  tags:['vegan','gf'],
+     items:[{id:'edamame',g:150}]},
+    {name:'Walnuts & Mango',               tags:['vegan','gf'],
+     items:[{id:'walnuts',g:30},{id:'mango',g:120}]},
+    {name:'Avocado Toast',                 tags:['vegan'],
+     items:[{id:'bread_whole',g:60},{id:'avocado',g:80}]},
+    {name:'Sunflower Seeds & Apple',       tags:['vegan','gf'],
+     items:[{id:'sunflower_seeds',g:30},{id:'apple',g:150}]},
+    {name:'Tahini & Veggies',              tags:['vegan','gf'],
+     items:[{id:'tahini',g:25},{id:'cucumber',g:120},{id:'carrot',g:80}]},
+    {name:'Feta & Tomato',                 tags:['veg','gf'],
+     items:[{id:'cheese_feta',g:60},{id:'tomato',g:150},{id:'olive_oil',g:5}]},
+    {name:'Cashews & Dragon Fruit',        tags:['vegan','gf'],
+     items:[{id:'cashews',g:30},{id:'dragon_fruit',g:150}]},
+    {name:'Peanuts & Watermelon',          tags:['vegan','gf'],
+     items:[{id:'peanuts',g:30},{id:'watermelon',g:200}]},
+    {name:'Papaya & Chia',                 tags:['vegan','gf'],
+     items:[{id:'papaya',g:200},{id:'chia_seeds',g:15}]},
+    {name:'Guava & Cottage Cheese',        tags:['veg','gf'],
+     items:[{id:'guava',g:150},{id:'cottage_cheese',g:100}]},
+    {name:'Quark & Blueberries',           tags:['veg','gf'],
+     items:[{id:'quark',g:150},{id:'blueberries',g:100}]},
+    {name:'Tuna & Crackers',               tags:['pesc'],
+     items:[{id:'tuna_can',g:80},{id:'bread_rye',g:40}]},
+    {name:'Miso Soup & Edamame',           tags:['vegan','df'],
+     items:[{id:'miso',g:15},{id:'edamame',g:100},{id:'tofu_silken',g:80}]},
+    {name:'Lychee & Almonds',              tags:['vegan','gf'],
+     items:[{id:'lychee',g:150},{id:'almonds',g:25}]},
+    {name:'Passion Fruit Yogurt',          tags:['veg','gf'],
+     items:[{id:'greek_yogurt',g:150},{id:'passion_fruit',g:60}]},
+    {name:'Pineapple & Coconut',           tags:['vegan','gf'],
+     items:[{id:'pineapple',g:150},{id:'cashews',g:25}]},
+    {name:'Satay Tofu Skewers',            tags:['vegan','gf','df'],
+     items:[{id:'tofu_firm',g:120},{id:'satay_sauce',g:30}]},
+    {name:'Steamed Edamame with Salt',     tags:['vegan','gf','df'],
+     items:[{id:'edamame',g:180}]},
+    {name:'Rice Paper Rolls',              tags:['vegan','gf','df'],
+     items:[{id:'rice_paper',g:50},{id:'carrot',g:60},{id:'cucumber',g:60},{id:'beansprouts',g:50}]},
+  ],
+};
+
+// =========================================================
+// SUBSTITUTES  — for swap UI
+// =========================================================
+const SUBSTITUTES = {
+  // Fruits
+  'banana':         ['strawberries','blueberries','mango','apple','papaya','dragon_fruit'],
+  'blueberries':    ['strawberries','banana','mango','apple','lychee'],
+  'strawberries':   ['blueberries','banana','mango','apple','guava'],
+  'mango':          ['banana','blueberries','papaya','pineapple','dragon_fruit'],
+  'apple':          ['banana','strawberries','blueberries','guava','pear'],
+  'papaya':         ['mango','dragon_fruit','pineapple','watermelon'],
+  'dragon_fruit':   ['papaya','mango','lychee','guava'],
+  'lychee':         ['dragon_fruit','mango','watermelon'],
+  'pineapple':      ['mango','papaya','watermelon'],
+  'watermelon':     ['pineapple','papaya','strawberries'],
+  'guava':          ['apple','strawberries','papaya'],
+  'passion_fruit':  ['dragon_fruit','mango','lychee'],
+  // Grains
+  'white_rice':     ['brown_rice','basmati_rice','jasmine_rice','quinoa','buckwheat','congee_rice'],
+  'brown_rice':     ['white_rice','basmati_rice','jasmine_rice','quinoa','buckwheat'],
+  'basmati_rice':   ['white_rice','brown_rice','jasmine_rice','quinoa'],
+  'jasmine_rice':   ['white_rice','brown_rice','basmati_rice','congee_rice'],
+  'quinoa':         ['brown_rice','buckwheat','white_rice'],
+  'buckwheat':      ['quinoa','brown_rice','white_rice'],
+  'oats':           ['bread_whole','bread_rye'],
+  'bread_rye':      ['bread_whole','oats','roti_prata'],
+  'bread_whole':    ['bread_rye','oats','roti_prata'],
+  'roti_prata':     ['bread_whole','bread_rye'],
+  'pasta_whole':    ['pasta_white','rice_noodles','soba_noodles','udon_noodles'],
+  'pasta_white':    ['pasta_whole','rice_noodles','soba_noodles','udon_noodles'],
+  'soba_noodles':   ['rice_noodles','udon_noodles','glass_noodles','pasta_whole'],
+  'rice_noodles':   ['soba_noodles','udon_noodles','glass_noodles','pasta_white'],
+  'udon_noodles':   ['rice_noodles','soba_noodles','glass_noodles'],
+  'glass_noodles':  ['rice_noodles','soba_noodles'],
+  'potato':         ['sweet_potato','taro','brown_rice','quinoa'],
+  'sweet_potato':   ['potato','taro','brown_rice','quinoa'],
+  'taro':           ['sweet_potato','potato','lotus_root'],
+  'lotus_root':     ['taro','potato','bamboo_shoots'],
+  'congee_rice':    ['white_rice','jasmine_rice'],
+  'rice_paper':     ['bread_whole','soba_noodles'],
+  // Proteins — meat
+  'chicken_breast': ['chicken_thigh','chicken_mince','pork_loin','duck_breast','beef_lean'],
+  'chicken_thigh':  ['chicken_breast','chicken_mince','duck_breast','pork_loin'],
+  'chicken_mince':  ['pork_mince','beef_lean','chicken_breast'],
+  'duck_breast':    ['chicken_breast','chicken_thigh','pork_loin','beef_sirloin'],
+  'beef_lean':      ['beef_sirloin','beef_brisket','pork_loin','lamb_mince','chicken_breast'],
+  'beef_sirloin':   ['beef_lean','beef_ribeye','beef_brisket','pork_loin'],
+  'beef_brisket':   ['beef_lean','beef_sirloin','pork_shoulder','lamb_leg'],
+  'beef_ribeye':    ['beef_sirloin','beef_lean','lamb_leg'],
+  'pork_loin':      ['chicken_breast','pork_mince','pork_shoulder','duck_breast'],
+  'pork_belly':     ['pork_shoulder','pork_mince','duck_breast'],
+  'pork_mince':     ['chicken_mince','beef_lean','pork_loin'],
+  'pork_shoulder':  ['pork_loin','beef_brisket','lamb_leg'],
+  'char_siu':       ['pork_loin','duck_breast','chicken_thigh'],
+  'lamb_leg':       ['lamb_mince','beef_sirloin','pork_loin'],
+  'lamb_mince':     ['lamb_leg','beef_lean','pork_mince'],
+  // Proteins — seafood
+  'salmon':         ['cod','sea_bass','mackerel','tuna_can','tilapia'],
+  'cod':            ['salmon','tilapia','sea_bass','tuna_can'],
+  'tilapia':        ['cod','salmon','sea_bass'],
+  'sea_bass':       ['salmon','cod','tilapia','mackerel'],
+  'mackerel':       ['salmon','sardines','sea_bass'],
+  'tuna_can':       ['salmon','cod','sardines','mackerel'],
+  'sardines':       ['tuna_can','mackerel','anchovies'],
+  'anchovies':      ['sardines','tuna_can'],
+  'shrimp':         ['cod','squid','crab','clams','mussels'],
+  'squid':          ['shrimp','crab','clams','mussels'],
+  'crab':           ['shrimp','squid','clams'],
+  'clams':          ['mussels','shrimp','crab'],
+  'mussels':        ['clams','shrimp','squid'],
+  // Proteins — eggs/dairy/plant
+  'eggs':           ['egg_whites','tofu_firm','cottage_cheese'],
+  'egg_whites':     ['eggs','tofu_firm'],
+  'tofu_firm':      ['tempeh','tofu_silken','eggs','chickpeas'],
+  'tofu_silken':    ['tofu_firm','greek_yogurt'],
+  'tempeh':         ['tofu_firm','chickpeas','black_beans','edamame'],
+  'edamame':        ['chickpeas','tofu_firm','mung_beans','peas'],
+  'chickpeas':      ['black_beans','kidney_beans','lentils','mung_beans'],
+  'lentils':        ['lentils_green','chickpeas','black_beans','mung_beans'],
+  'lentils_green':  ['lentils','chickpeas','kidney_beans'],
+  'black_beans':    ['kidney_beans','chickpeas','lentils'],
+  'kidney_beans':   ['black_beans','chickpeas','lentils'],
+  'mung_beans':     ['lentils','chickpeas','edamame'],
+  'greek_yogurt':   ['cottage_cheese','quark','milk_whole'],
+  'cottage_cheese': ['greek_yogurt','quark','egg_whites'],
+  'quark':          ['greek_yogurt','cottage_cheese'],
+  // Vegetables
+  'broccoli':       ['choy_sum','kale','zucchini','asparagus','bok_choy','cabbage','napa_cabbage'],
+  'spinach':        ['kale','bok_choy','choy_sum','kangkong','napa_cabbage'],
+  'kale':           ['spinach','bok_choy','choy_sum','broccoli','kangkong'],
+  'bok_choy':       ['choy_sum','spinach','kangkong','napa_cabbage','pak_choi_baby'],
+  'choy_sum':       ['bok_choy','spinach','kangkong','pak_choi_baby'],
+  'kangkong':       ['spinach','bok_choy','choy_sum','kale'],
+  'pak_choi_baby':  ['bok_choy','choy_sum','spinach'],
+  'napa_cabbage':   ['cabbage','bok_choy','spinach'],
+  'cabbage':        ['napa_cabbage','bok_choy','kale','zucchini'],
+  'zucchini':       ['eggplant','chinese_eggplant','bell_pepper','bitter_gourd'],
+  'eggplant':       ['chinese_eggplant','zucchini','mushrooms'],
+  'chinese_eggplant':['eggplant','zucchini','bitter_gourd'],
+  'bitter_gourd':   ['zucchini','chinese_eggplant','cucumber'],
+  'asparagus':      ['broccoli','zucchini','long_bean','choy_sum'],
+  'bell_pepper':    ['zucchini','tomato','eggplant','carrot'],
+  'mushrooms':      ['shiitake','oyster_mushroom','zucchini','eggplant'],
+  'shiitake':       ['mushrooms','oyster_mushroom'],
+  'oyster_mushroom':['shiitake','mushrooms'],
+  'carrot':         ['daikon','sweet_potato','corn','peas','long_bean'],
+  'daikon':         ['carrot','lotus_root','cucumber'],
+  'corn':           ['peas','carrot','edamame'],
+  'peas':           ['edamame','corn','long_bean'],
+  'long_bean':      ['peas','asparagus','broccoli','choy_sum'],
+  'tomato':         ['bell_pepper','zucchini'],
+  'cucumber':       ['daikon','zucchini','carrot','bitter_gourd'],
+  'beansprouts':    ['cabbage','napa_cabbage','bok_choy'],
+  'bamboo_shoots':  ['lotus_root','daikon','mushrooms'],
+  'spring_onion':   ['onion','garlic'],
+  'onion':          ['spring_onion','garlic'],
+  // Fats
+  'olive_oil':      ['coconut_oil','sesame_oil','avocado'],
+  'sesame_oil':     ['olive_oil','coconut_oil'],
+  'coconut_oil':    ['olive_oil','sesame_oil'],
+  'coconut_milk':   ['coconut_cream','soy_milk'],
+  'coconut_cream':  ['coconut_milk'],
+  'avocado':        ['olive_oil','almonds','walnuts'],
+  'peanut_butter':  ['tahini','almond_butter','cashews'],
+  'almonds':        ['walnuts','cashews','peanuts','sunflower_seeds'],
+  'walnuts':        ['almonds','cashews','sunflower_seeds'],
+  'cashews':        ['almonds','peanuts','walnuts'],
+  'peanuts':        ['cashews','almonds','peanut_butter'],
+  'sunflower_seeds':['almonds','walnuts','chia_seeds','flax_seeds'],
+  'chia_seeds':     ['flax_seeds','sunflower_seeds'],
+  'flax_seeds':     ['chia_seeds','sunflower_seeds'],
+  'tahini':         ['peanut_butter','cashews'],
+  // Dairy
+  'cheese_feta':    ['mozzarella','cottage_cheese','parmesan'],
+  'mozzarella':     ['cheese_feta','parmesan','cottage_cheese'],
+  'parmesan':       ['mozzarella','cheese_feta'],
+  'milk_whole':     ['milk_skim','soy_milk','oat_milk'],
+  'milk_skim':      ['milk_whole','soy_milk','oat_milk'],
+  'soy_milk':       ['oat_milk','milk_skim','milk_whole'],
+  'oat_milk':       ['soy_milk','milk_skim','milk_whole'],
+  // Sauces (swap within category)
+  'soy_sauce':      ['fish_sauce','oyster_sauce','kecap_manis'],
+  'fish_sauce':     ['soy_sauce','oyster_sauce'],
+  'oyster_sauce':   ['hoisin_sauce','soy_sauce','kecap_manis'],
+  'hoisin_sauce':   ['oyster_sauce','kecap_manis'],
+  'kecap_manis':    ['hoisin_sauce','oyster_sauce','soy_sauce'],
+  'sambal':         ['sriracha','nam_prik','sweet_chili'],
+  'sriracha':       ['sambal','nam_prik','sweet_chili'],
+  'nam_prik':       ['sambal','sriracha'],
+  'sweet_chili':    ['sambal','sriracha'],
+  'curry_paste_red':['curry_paste_green','massaman_paste','laksa_paste'],
+  'curry_paste_green':['curry_paste_red','massaman_paste'],
+  'massaman_paste': ['curry_paste_red','rendang_paste'],
+  'rendang_paste':  ['massaman_paste','curry_paste_red'],
+  'laksa_paste':    ['curry_paste_red','curry_paste_green'],
+  'satay_sauce':    ['peanut_butter','tahini'],
+  'tomato_sauce':   ['sambal','sriracha'],
+  'miso':           ['soy_sauce','fish_sauce'],
+  'kaya_jam':       ['peanut_butter','tahini'],
+  'star_anise':     ['galangal'],
+};
+
+// =========================================================
+// HELPERS
+// =========================================================
+function foodMacros(id, grams) {
+  const f = FOODS.find(x => x.id === id);
+  if (!f) return {p:0,c:0,fat:0,kcal:0,fiber:0};
+  const s = grams / 100;
+  return { p: f.p*s, c: f.c*s, fat: f.f*s, kcal: f.kcal*s, fiber: f.fiber*s };
+}
+
+function templateMacros(items) {
+  let p=0,c=0,fat=0,kcal=0,fiber=0;
+  for (const it of items) {
+    const m = foodMacros(it.id, it.g);
+    p+=m.p; c+=m.c; fat+=m.fat; kcal+=m.kcal; fiber+=m.fiber;
+  }
+  return {p,c,fat,kcal,fiber};
+}
+
+// Macro-aware scaling: protein sources → targetP, fat sources → targetFat, carbs fill rest
+function scaleMeal(tpl, targetP, targetKcal, targetFat) {
+  const CLAMP = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  const classify = id => {
+    const f = FOODS.find(x => x.id === id);
+    if (!f) return 'fixed';
+    // Explicit category wins first
+    if (f.cat === 'fat') return 'fat';
+    if (f.cat === 'sauce') return 'fixed';
+    if (f.cat === 'grain') return 'carb';   // oats, rice, bread etc. always carb
+    if (f.cat === 'fruit') return 'carb';
+    if (f.cat === 'veggie') return 'carb';
+    if (f.cat === 'dairy' && f.p < 8) return 'fixed';
+    if (f.cat === 'protein') return 'protein';
+    return 'fixed';
+  };
+
+  const byRole = { protein: [], carb: [], fat: [], fixed: [] };
+  tpl.items.forEach((item, idx) => byRole[classify(item.id)].push({ ...item, _idx: idx }));
+
+  // 1. Scale protein sources to targetP — but cap so fat from protein ≤ targetFat
+  const baseP    = byRole.protein.reduce((s, i) => s + foodMacros(i.id, i.g).p,   0);
+  const basePFat = byRole.protein.reduce((s, i) => s + foodMacros(i.id, i.g).fat, 0);
+  let sP = baseP > 0 ? CLAMP(targetP / baseP, 0.4, 4.0) : 1;
+  // If protein sources are fat-rich, cap scale so their fat ≤ targetFat * 0.85
+  if (basePFat > 0 && basePFat * sP > targetFat * 0.85) {
+    sP = CLAMP((targetFat * 0.85) / basePFat, 0.4, 4.0);
+  }
+  const scaledP = byRole.protein.map(i => ({ ...i, g: Math.round(i.g * sP) }));
+
+  // 2. Scale fat sources to fill remaining fat budget
+  const fatInProtein = scaledP.reduce((s, i) => s + foodMacros(i.id, i.g).fat, 0);
+  const fatInFixed   = byRole.fixed.reduce((s, i) => s + foodMacros(i.id, i.g).fat, 0);
+  const fatNeeded    = Math.max(0, targetFat - fatInProtein - fatInFixed);
+  const baseFat      = byRole.fat.reduce((s, i) => s + foodMacros(i.id, i.g).fat, 0);
+  const sF = baseFat > 0 ? CLAMP(fatNeeded / baseFat, 0.0, 3.0) : 0;
+  const scaledF = byRole.fat.map(i => ({ ...i, g: Math.round(i.g * sF) }));
+
+  // 3. Fill remaining kcal with carb/veg items
+  const kcalUsed = [...scaledP, ...scaledF, ...byRole.fixed]
+    .reduce((s, i) => s + foodMacros(i.id, i.g).kcal, 0);
+  const kcalForCarbs = Math.max(30, targetKcal - kcalUsed);
+  const baseCarbKcal = byRole.carb.reduce((s, i) => s + foodMacros(i.id, i.g).kcal, 0);
+  const sC = baseCarbKcal > 0 ? CLAMP(kcalForCarbs / baseCarbKcal, 0.2, 4.0) : 1;
+  const scaledC = byRole.carb.map(i => ({ ...i, g: Math.round(i.g * sC) }));
+
+  // Reconstruct in original order
+  const lookup = {};
+  [...scaledP, ...scaledF, ...scaledC, ...byRole.fixed].forEach(i => lookup[i._idx] = i);
+  return tpl.items.map((orig, idx) => {
+    const s = lookup[idx];
+    return s ? { id: s.id, g: s.g } : orig;
+  });
+}
+
+// Filter templates by dietary prefs
+function filterTemplates(list, prefs) {
+  const isVegan      = prefs.includes('Vegan');
+  const isVeg        = prefs.includes('Vegetarian') || isVegan;
+  const isPesc       = prefs.includes('Pescatarian');
+  const isGF         = prefs.includes('Gluten-free');
+  const isDF         = prefs.includes('Dairy-free');
+  const isLC         = prefs.includes('Low-carb');
+
+  return list.filter(tpl => {
+    const ids = tpl.items.map(i => i.id);
+    const food = ids.map(id => FOODS.find(f => f.id === id)).filter(Boolean);
+    const hasMeat  = food.some(f => f.cat === 'protein' && !f.tags.includes('veg') && !f.tags.includes('vegan') && !f.tags.includes('pesc'));
+    const hasFish  = food.some(f => f.tags.includes('pesc'));
+    const hasDairy = food.some(f => f.tags.includes('dairy'));
+    const hasGluten= food.some(f => !f.tags.includes('gf'));
+    const highCarb = templateMacros(tpl.items).c > 30;
+
+    if (isVegan) {
+      if (!food.every(f => f.tags.includes('vegan'))) return false;
+    } else if (isVeg) {
+      if (hasMeat || hasFish) return false;
+    } else if (isPesc) {
+      if (hasMeat) return false;
+    }
+    if (isGF && hasGluten) return false;
+    if (isDF && hasDairy) return false;
+    if (isLC && highCarb) return false;
+    return true;
+  });
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function foodIcon(id) {
+  return FOODS.find(f => f.id === id)?.icon || '🥘';
+}
+function foodName(id) {
+  return FOODS.find(f => f.id === id)?.name || id;
+}
+
+// =========================================================
+// MAIN PLAN BUILDER
+// =========================================================
+function buildMealPlan() {
+  const { calories, proteinG, carbG, fatG, fiberG } = state.nutrition;
+  const { meals, dietPrefs } = state;
+
+  const mealSlots = ['breakfast','lunch','dinner','snack','snack2'].slice(0, meals);
+  const schedule  = (typeof menuSchedule !== 'undefined' && menuSchedule.length > 0)
+    ? menuSchedule : [{ days: 5 }];
+
+  // Per-meal macro budgets
+  const mealWeights = { breakfast:0.25, lunch:0.35, dinner:0.30, snack:0.07, snack2:0.03 };
+  const wTotal = mealSlots.reduce((s,k) => s + (mealWeights[k]||0.1), 0);
+  const mealKcal={}, mealProtein={}, mealFat={};
+  mealSlots.forEach(slot => {
+    const w = (mealWeights[slot]||0.1) / wTotal;
+    mealKcal[slot]    = calories * w;
+    mealProtein[slot] = proteinG * w;
+    mealFat[slot]     = fatG * w;
+  });
+
+  // Filter templates by dietary prefs
+  const pool = {};
+  mealSlots.forEach(slot => {
+    const key = slot === 'snack2' ? 'snack' : slot;
+    let filtered = filterTemplates(MEAL_TEMPLATES[key] || MEAL_TEMPLATES.snack, dietPrefs);
+    if (!filtered.length) filtered = MEAL_TEMPLATES[key] || MEAL_TEMPLATES.snack;
+    pool[slot] = filtered;
+  });
+
+  // Rotation state — shared across all menus so meals don't repeat
+  const usedNames = {};
+  mealSlots.forEach(s => usedNames[s] = new Set());
+  const rotated = {};
+  mealSlots.forEach(s => rotated[s] = shuffle(pool[s]));
+  const rotIdx = {};
+  mealSlots.forEach(s => rotIdx[s] = 0);
+
+  function nextTemplate(slot) {
+    const arr = rotated[slot];
+    let idx = rotIdx[slot], tries = 0;
+    while (usedNames[slot].size < arr.length && usedNames[slot].has(arr[idx % arr.length].name) && tries < arr.length) {
+      idx++; tries++;
+    }
+    if (usedNames[slot].size >= arr.length) usedNames[slot].clear();
+    const tpl = arr[idx % arr.length];
+    rotIdx[slot] = idx + 1;
+    usedNames[slot].add(tpl.name);
+    if (usedNames[slot].size > Math.max(3, Math.floor(arr.length / 2))) {
+      usedNames[slot].delete(usedNames[slot].values().next().value);
+    }
+    return tpl;
+  }
+
+  function buildOneDayMeals() {
+    // Pass 1 — scale each slot
+    const raw = mealSlots.map(slot => {
+      const tpl = nextTemplate(slot);
+      return { slot, tpl, scaledItems: scaleMeal(tpl, mealProtein[slot], mealKcal[slot], mealFat[slot]) };
+    });
+    // Pass 2 — measure & correct via carb/protein items
+    const actualKcal = raw.reduce((s,{scaledItems}) => s + scaledItems.reduce((ss,it) => ss + foodMacros(it.id,it.g).kcal, 0), 0);
+    const corr = calories / actualKcal;
+    const corrected = raw.map(({slot, tpl, scaledItems}) => ({
+      slot, tpl,
+      scaledItems: scaledItems.map(it => {
+        const f = FOODS.find(x => x.id === it.id);
+        if (!f) return it;
+        if (f.cat === 'sauce' || (f.cat === 'fat' && f.f > 90)) return it;
+        return { ...it, g: Math.max(10, Math.round(it.g * corr)) };
+      })
+    }));
+    // Pass 3 — build meal objects
+    let dayKcal = 0;
+    const dayMeals = corrected.map(({slot, tpl, scaledItems}) => {
+      const macros = {p:0,c:0,fat:0,kcal:0};
+      const ingredients = scaledItems.map(it => {
+        const m = foodMacros(it.id, it.g);
+        macros.p+=m.p; macros.c+=m.c; macros.fat+=m.fat; macros.kcal+=m.kcal;
+        return { id:it.id, name:foodName(it.id), icon:foodIcon(it.id),
+          amount:`${it.g}g`, p:Math.round(m.p), c:Math.round(m.c), fat:Math.round(m.fat), kcal:Math.round(m.kcal) };
+      });
+      dayKcal += macros.kcal;
+      const label = slot === 'snack2' ? 'Snack 2' : slot[0].toUpperCase() + slot.slice(1);
+      return { type:label, name:tpl.name, kcal:Math.round(macros.kcal),
+        protein:Math.round(macros.p), carbs:Math.round(macros.c), fat:Math.round(macros.fat), ingredients };
+    });
+    return { meals: dayMeals, kcal: Math.round(dayKcal) };
+  }
+
+  // Build menus
+  const letters = ['A','B','C','D'];
+  const dayNames = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday',
+    'Day 8','Day 9','Day 10','Day 11','Day 12','Day 13','Day 14'];
+
+  const planDays   = [];   // all days across all menus
+  const planMenus  = [];   // one entry per unique menu with its shopping list
+  const shoppingMapAll = {}; // combined shopping
+
+  let globalDay = 0;
+
+  schedule.forEach((menuCfg, menuIdx) => {
+    const numDays = menuCfg.days;
+    const menuShop = {};
+
+    // Generate ONE unique set of meals for this menu
+    const { meals: templateMeals, kcal: templateKcal } = buildOneDayMeals();
+
+    // Add each repeated day to planDays
+    for (let d = 0; d < numDays; d++) {
+      // Deep-clone ingredients so _planData can mutate per-day independently
+      const dayMeals = templateMeals.map(meal => ({
+        ...meal,
+        ingredients: meal.ingredients.map(ing => ({ ...ing }))
+      }));
+
+      // Shopping: multiply ingredient grams by 1 (per day, accumulate)
+      dayMeals.forEach(meal => {
+        meal.ingredients.forEach(ing => {
+          const g = parseInt(ing.amount) || 0;
+          menuShop[ing.id] = (menuShop[ing.id] || 0) + g;
+          shoppingMapAll[ing.id] = (shoppingMapAll[ing.id] || 0) + g;
+        });
+      });
+
+      planDays.push({
+        day: globalDay + 1,
+        label: dayNames[globalDay] || `Day ${globalDay+1}`,
+        menuLabel: `Menu ${letters[menuIdx]}`,
+        menuIdx,
+        total_kcal: templateKcal,
+        meals: dayMeals,
+      });
+      globalDay++;
+    }
+
+    // Build per-menu shopping list
+    const menuShopList = Object.entries(menuShop).map(([id, g]) => {
+      const food = FOODS.find(f => f.id === id);
+      return { id, name: food?.name||id, icon: food?.icon||'🛒',
+        total_amount: g >= 1000 ? `${(g/1000).toFixed(1)} kg` : `${g}g` };
+    });
+
+    planMenus.push({
+      label: `Menu ${letters[menuIdx]}`,
+      days: numDays,
+      shopping: menuShopList,
+    });
+  });
+
+  // Combined shopping list
+  const catOrder = {protein:0,grain:1,veggie:2,fruit:3,fat:4,dairy:5,sauce:6};
+  const shoppingAll = Object.entries(shoppingMapAll).map(([id,g]) => {
+    const food = FOODS.find(f => f.id === id);
+    return { id, name:food?.name||id, icon:food?.icon||'🛒',
+      total_amount: g>=1000 ? `${(g/1000).toFixed(1)} kg` : `${g}g` };
+  }).sort((a,b) => (catOrder[FOODS.find(f=>f.id===a.id)?.cat]||9) - (catOrder[FOODS.find(f=>f.id===b.id)?.cat]||9));
+
+  return { days: planDays, menus: planMenus, shopping_list: shoppingAll };
+}
+
+// =========================================================
+// PLANNER STATE  — menu schedule config
+// =========================================================
+// menuSchedule: array of { days: N } — one entry per unique menu
+// e.g. [{days:3},{days:2}] = menu A cooked for 3 days, menu B for 2 days
+let menuSchedule = [{ days: 5 }]; // default: 1 menu × 5 days
+
+function selectMenuCount(btn, count) {
+  document.querySelectorAll('#menus-toggle .toggle-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  while (menuSchedule.length < count) menuSchedule.push({ days: 3 });
+  menuSchedule = menuSchedule.slice(0, count);
+  // days-per-menu is now set on the shopping page
+}
+
+function renderMenuDaysConfig() {
+  const letters = ['A','B','C','D'];
+  let html = '';
+  menuSchedule.forEach((menu, i) => {
+    html += `<div style="margin-bottom:20px;">
+      <div class="section-label" style="margin-bottom:10px;">Menu ${letters[i]} — how many days will you cook it?</div>
+      <div class="toggle-group">`;
+    [1,2,3,4,5,6,7].forEach(d => {
+      const sel = menu.days === d ? 'selected' : '';
+      html += `<button class="toggle-btn ${sel}" onclick="setMenuDays(${i},${d})">${d}</button>`;
+    });
+    html += `</div></div>`;
+  });
+  document.getElementById('menu-days-config').innerHTML = html;
+  renderPlanSummary();
+}
+
+function setMenuDays(menuIdx, days) {
+  menuSchedule[menuIdx].days = days;
+  renderMenuDaysConfig();
+}
+
+function renderPlanSummary() {
+  const letters = ['A','B','C','D'];
+  const totalDays = menuSchedule.reduce((s, m) => s + m.days, 0);
+  const parts = menuSchedule.map((m, i) =>
+    `<strong>Menu ${letters[i]}</strong> × ${m.days}d`).join(' &nbsp;+&nbsp; ');
+  document.getElementById('plan-summary').innerHTML = `
+    <span style="font-size:20px;">📅</span>
+    <span style="font-size:14px;color:var(--muted);">${parts} &nbsp;=&nbsp; <strong style="color:var(--dark);">${totalDays} days total</strong></span>
+    <span style="font-size:13px;color:var(--muted);margin-left:auto;">Shopping list multiplied per menu</span>`;
+}
+
+function goToStep5() {
+  const mBtn = document.querySelector('#meals-toggle .toggle-btn.selected');
+  if (mBtn) state.meals = parseInt(mBtn.textContent);
+  generateMealPlan();
+}
+
+function goToStep6() {
+  goToStep(6);
+  renderShoppingPage();
+}
+
+// =========================================================
+// STATE
+// =========================================================
+const state = {
+  sex: 'Male',
+  goal: 'weight-loss',
+  goalOffset: -500,
+  meals: 3,
+  days: 5,
+  dietPrefs: [],
+  nutrition: {},
+};
+
+// =========================================================
+// TOGGLE HELPERS
+// =========================================================
+function selectToggle(btn, group) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (group === 'sex')   state.sex   = btn.textContent.trim();
+  if (group === 'meals') state.meals = parseInt(btn.textContent);
+  // days now handled by menuSchedule
+}
+
+function multiToggle(btn) {
+  btn.classList.toggle('selected');
+  const label = btn.textContent.trim().replace(/^[^\w]+/, '').trim();
+  if (btn.classList.contains('selected')) state.dietPrefs.push(label);
+  else state.dietPrefs = state.dietPrefs.filter(p => p !== label);
+}
+
+function selectGoal(card, key) {
+  document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  state.goal = key;
+  const offsets = {'weight-loss':-600,'mild-loss':-300,'maintain':0,'mild-gain':300,'muscle-gain':500};
+  state.goalOffset = offsets[key];
+}
+
+function updateBFVisual() {
+  const bf = parseFloat(document.getElementById('bodyfat').value);
+  const w  = parseFloat(document.getElementById('weight').value);
+  const previewField = document.getElementById('lbm-preview-field');
+  const preview      = document.getElementById('lbm-preview');
+  if (!isNaN(bf) && bf > 3 && bf < 60 && !isNaN(w) && w > 0) {
+    const lbm     = Math.round((w * (1 - bf / 100)) * 10) / 10;
+    const fatMass = Math.round((w - lbm) * 10) / 10;
+    previewField.style.display = 'flex';
+    preview.innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Lean Mass</div>
+        <div style="font-size:20px;font-weight:700;color:var(--sage);">${lbm}<span style="font-size:12px;font-weight:400;"> kg</span></div>
+      </div>
+      <div style="width:1px;background:var(--border);height:32px;flex-shrink:0;"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Fat Mass</div>
+        <div style="font-size:20px;font-weight:700;color:var(--terracotta);">${fatMass}<span style="font-size:12px;font-weight:400;"> kg</span></div>
+      </div>
+      <div style="width:1px;background:var(--border);height:32px;flex-shrink:0;"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Formula</div>
+        <div style="font-size:13px;font-weight:700;color:var(--dark);">Katch-McArdle ✓</div>
+      </div>`;
+  } else {
+    previewField.style.display = 'none';
+  }
+}
+
+// =========================================================
+// STEP NAVIGATION
+// =========================================================
+function goToStep(n) {
+  for (let i = 1; i <= 6; i++) {
+    document.getElementById('card-' + i)?.classList.toggle('active', i === n);
+    const dot = document.getElementById('step-dot-' + i);
+    if (!dot) continue;
+    dot.classList.remove('active', 'done');
+    if (i < n) dot.classList.add('done');
+    if (i === n) dot.classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToStep2() {
+  const age = parseFloat(document.getElementById('age').value);
+  const h   = parseFloat(document.getElementById('height').value);
+  const w   = parseFloat(document.getElementById('weight').value);
+  if (!age || !h || !w) { document.getElementById('error-1').style.display = 'block'; return; }
+  document.getElementById('error-1').style.display = 'none';
+  state.age = age; state.height = h; state.weight = w;
+  const bf = parseFloat(document.getElementById('bodyfat').value);
+  state.bodyFatPct = (!isNaN(bf) && bf > 3 && bf < 60) ? bf : null;
+  goToStep(2);
+}
+
+function goToStep3() {
+  calculateNutrition();
+  renderNutrition();
+  goToStep(3);
+}
+
+function goToStep4() {
+  goToStep(4);
+}
+
+// =========================================================
+// NUTRITION CALC
+// =========================================================
+function calculateNutrition() {
+  const { age, height, weight, sex, goalOffset, goal, bodyFatPct } = state;
+  const activity = parseFloat(document.getElementById('activity').value);
+  let bmr, lbm, fatMass, formula;
+
+  if (bodyFatPct !== null && bodyFatPct !== undefined) {
+    lbm     = weight * (1 - bodyFatPct / 100);
+    fatMass = weight - lbm;
+    bmr     = 370 + 21.6 * lbm;
+    formula = 'Katch-McArdle';
+  } else {
+    lbm = null; fatMass = null;
+    bmr = sex === 'Male'
+      ? 10*weight + 6.25*height - 5*age + 5
+      : 10*weight + 6.25*height - 5*age - 161;
+    formula = 'Mifflin-St Jeor';
+  }
+
+  const tdee     = Math.round(bmr * activity);
+  const calories = Math.round(tdee + goalOffset);
+
+  const proteinBase = lbm !== null ? lbm : weight;
+  const fatBase     = lbm !== null ? lbm : weight * 0.82;
+  let proteinMultiplier, fatMultiplier;
+
+  if (goal === 'muscle-gain' || goal === 'mild-gain') {
+    proteinMultiplier = lbm !== null ? 2.4 : 2.0; fatMultiplier = 1.0;
+  } else if (goal === 'weight-loss' || goal === 'mild-loss') {
+    proteinMultiplier = lbm !== null ? 2.6 : 2.2; fatMultiplier = 0.8;
+  } else {
+    proteinMultiplier = lbm !== null ? 2.2 : 1.8; fatMultiplier = 1.0;
+  }
+
+  const proteinG = Math.round(proteinBase * proteinMultiplier);
+  const fatRawG  = Math.round(fatBase * fatMultiplier);
+  const fatMin   = Math.ceil((calories * 0.20) / 9);
+  const fatMax   = Math.floor((calories * 0.35) / 9);
+  let fatG = Math.min(fatMax, Math.max(fatMin, fatRawG));
+  const fatClamped = fatRawG < fatMin ? 'raised' : fatRawG > fatMax ? 'lowered' : null;
+
+  const carbG  = Math.max(0, Math.round((calories - proteinG*4 - fatG*9) / 4));
+  const fiberG = sex === 'Male' ? 38 : 25;
+
+  state.nutrition = {
+    calories, tdee, bmr: Math.round(bmr), proteinG, carbG, fatG, fiberG,
+    activity, formula, lbm: lbm ? Math.round(lbm*10)/10 : null,
+    fatMass: fatMass ? Math.round(fatMass*10)/10 : null,
+    bodyFatPct, fatMultiplier, proteinMultiplier,
+    fatBase: Math.round(fatBase*10)/10,
+    fatClamped, fatRawG,
+    fatPct: Math.round((fatG*9/calories)*100),
+  };
+}
+
+// =========================================================
+// RENDER NUTRITION (Step 3)
+// =========================================================
+function renderNutrition() {
+  const { calories, proteinG, carbG, fatG, fiberG, tdee, bmr,
+          formula, lbm, fatMass, bodyFatPct, fatClamped, fatRawG } = state.nutrition;
+  const total = proteinG*4 + carbG*4 + fatG*9;
+
+  // Clamp notice
+  let fatClampHtml = '';
+  if (fatClamped) {
+    const dir = fatClamped === 'raised' ? '⬆️ raised to 20%' : '⬇️ lowered to 35%';
+    fatClampHtml = `<div style="background:rgba(212,168,83,0.12);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--dark);">
+      <strong>Fat adjusted:</strong> LBM formula gave ${fatRawG}g, but that's ${fatClamped === 'raised' ? 'below 20%' : 'above 35%'} of calories — ${dir} of total kcal (${fatG}g).
+    </div>`;
+  }
+
+  // Composition banner
+  let compositionHtml = '';
+  if (lbm !== null) {
+    compositionHtml = `<div style="background:linear-gradient(135deg,rgba(122,158,126,0.12),rgba(196,123,90,0.10));border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;">🧬</span><div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px;">Formula Used</div>
+        <div style="font-weight:700;font-size:14px;color:var(--dark);">${formula}</div>
+      </div></div>
+      <div style="width:1px;background:var(--border);height:36px;flex-shrink:0;"></div>
+      <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">Body Fat</div><div style="font-size:18px;font-weight:700;color:var(--terracotta);">${bodyFatPct}%</div></div>
+      <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">Lean Mass</div><div style="font-size:18px;font-weight:700;color:var(--sage);">${lbm} kg</div></div>
+      <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">Fat Mass</div><div style="font-size:18px;font-weight:700;color:var(--gold);">${fatMass} kg</div></div>
+      <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">BMR</div><div style="font-size:18px;font-weight:700;color:var(--dark);">${bmr} kcal</div></div>
+      <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">TDEE</div><div style="font-size:18px;font-weight:700;color:var(--dark);">${tdee} kcal</div></div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;max-width:280px;margin-left:auto;">
+        Protein: <strong>${lbm} kg LBM × ${state.nutrition.proteinMultiplier}</strong> &nbsp;·&nbsp; Fat: <strong>${lbm} kg LBM × ${state.nutrition.fatMultiplier}g</strong> = ${fatG}g &nbsp;·&nbsp; Carbs fill remaining.
+      </div>
+    </div>`;
+  } else {
+    compositionHtml = `<div style="background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:24px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:16px;">ℹ️</span>
+      <span style="font-size:13px;color:var(--muted);">Using <strong style="color:var(--dark);">${formula}</strong>. Add Body Fat % in Step 1 for the more accurate <strong style="color:var(--dark);">Katch-McArdle</strong> formula.</span>
+      <div style="margin-left:auto;display:flex;gap:16px;">
+        <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">BMR</div><div style="font-weight:700;">${bmr} kcal</div></div>
+        <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">TDEE</div><div style="font-weight:700;">${tdee} kcal</div></div>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('compositionBanner').innerHTML = compositionHtml;
+  document.getElementById('fatClampNotice').innerHTML = fatClampHtml;
+
+  document.getElementById('macroGrid').innerHTML = `
+    <div class="macro-box calories"><div class="value">${calories}</div><div class="unit-label">kcal/day</div></div>
+    <div class="macro-box protein"><div class="value">${proteinG}g</div><div class="unit-label">Protein</div></div>
+    <div class="macro-box carbs"><div class="value">${carbG}g</div><div class="unit-label">Carbs</div></div>
+    <div class="macro-box fat"><div class="value">${fatG}g</div><div class="unit-label">Fat</div></div>`;
+
+  const pPct = Math.round((proteinG*4/total)*100);
+  const cPct = Math.round((carbG*4/total)*100);
+  const fPct = 100 - pPct - cPct;
+
+  document.getElementById('nutritionBar').innerHTML = `
+    <div class="bar-protein" style="width:${pPct}%"></div>
+    <div class="bar-carbs"   style="width:${cPct}%"></div>
+    <div class="bar-fat"     style="width:${fPct}%"></div>`;
+
+  document.getElementById('macroLegend').innerHTML = `
+    <div class="legend-item"><div class="legend-dot" style="background:var(--terracotta)"></div> Protein <strong>${proteinG}g</strong> (${pPct}%)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Carbs <strong>${carbG}g</strong> (${cPct}%)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div> Fat <strong>${fatG}g</strong> (${fPct}%)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#999"></div> Fiber <strong>${fiberG}g</strong> rec.</div>`;
+
+  document.getElementById('custom-protein').value = proteinG;
+  document.getElementById('custom-carbs').value   = carbG;
+  document.getElementById('custom-fat').value     = fatG;
+  document.getElementById('custom-fiber').value   = fiberG;
+}
+
+function updateCustomMacros() {
+  const p     = parseInt(document.getElementById('custom-protein').value) || state.nutrition.proteinG;
+  const c     = parseInt(document.getElementById('custom-carbs').value)   || state.nutrition.carbG;
+  const f     = parseInt(document.getElementById('custom-fat').value)     || state.nutrition.fatG;
+  const fiber = parseInt(document.getElementById('custom-fiber').value)   || state.nutrition.fiberG;
+  const cals  = p*4 + c*4 + f*9;
+  state.nutrition = { ...state.nutrition, proteinG:p, carbG:c, fatG:f, fiberG:fiber, calories:cals };
+  renderNutrition();
+}
+
+// =========================================================
+// GENERATE PLAN (instant — no API)
+// =========================================================
+function generateMealPlan() {
+  goToStep(5);
+  document.getElementById('mealPlanContent').innerHTML = '';
+  const plan = buildMealPlan();
+  renderMealPlan(plan);
+}
+
+// =========================================================
+// PLAN STATE — stores live ingredient data for modifications
+// =========================================================
+// _planData[di][mi][ii] = { id, g } — mutable, updated on swap
+let _planData = [];
+
+// =========================================================
+// SWAP INGREDIENT
+// =========================================================
+function swapIngredient(di, mi, ii, newId) {
+  const ing = _planData[di][mi][ii];
+  const oldFood = FOODS.find(f => f.id === ing.id);
+  const newFood = FOODS.find(f => f.id === newId);
+  if (!oldFood || !newFood) return;
+
+  const oldKcal = oldFood.kcal * ing.g / 100;
+  const newG    = Math.max(10, Math.round((oldKcal / newFood.kcal) * 100));
+
+  // Apply to ALL days of the same menu
+  const menuIdx = window._currentPlan.days[di].menuIdx ?? 0;
+  window._currentPlan.days.forEach((day, dayIdx) => {
+    if ((day.menuIdx ?? 0) === menuIdx) {
+      _planData[dayIdx][mi][ii] = { id: newId, g: newG };
+    }
+  });
+
+  rerenderDay(di);
+  rerenderShoppingList();
+}
+
+function closeSwapPanel(di, mi, ii) {
+  const panel = document.getElementById(`swap-${di}-${mi}-${ii}`);
+  if (panel) panel.remove();
+}
+
+function openSwapPanel(di, mi, ii) {
+  // Close any open panels first
+  document.querySelectorAll('.swap-panel').forEach(p => p.remove());
+
+  const ing = _planData[di][mi][ii];
+  const row = document.getElementById(`ingr-${di}-${mi}-${ii}`);
+  if (!row) return;
+
+  // Build full substitution list:
+  // 1. Direct subs from SUBSTITUTES[current]
+  // 2. Any food that lists current as one of ITS subs (reverse lookup)
+  // 3. Original ingredient from plan (for undo)
+  const directSubs = SUBSTITUTES[ing.id] || [];
+  const reverseSubs = Object.entries(SUBSTITUTES)
+    .filter(([, arr]) => arr.includes(ing.id))
+    .map(([id]) => id);
+  const originalId = window._currentPlan.days[di]?.meals[mi]?.ingredients[ii]?.id;
+
+  const seen = new Set([ing.id]); // exclude current ingredient itself
+  const allSubs = [];
+  // Original first (undo option)
+  if (originalId && originalId !== ing.id && !seen.has(originalId)) {
+    seen.add(originalId);
+    allSubs.push({ id: originalId, isOriginal: true });
+  }
+  [...directSubs, ...reverseSubs].forEach(sid => {
+    if (!seen.has(sid) && FOODS.find(f => f.id === sid)) {
+      seen.add(sid);
+      allSubs.push({ id: sid, isOriginal: false });
+    }
+  });
+
+  if (!allSubs.length) return;
+
+  const panel = document.createElement('div');
+  panel.className = 'swap-panel';
+  panel.id = `swap-${di}-${mi}-${ii}`;
+  panel.innerHTML = `
+    <div class="swap-label">Swap ${FOODS.find(f=>f.id===ing.id)?.name || ing.id} with:</div>
+    <div class="swap-options">
+      ${allSubs.map(({ id: sid, isOriginal }) => {
+        const sf = FOODS.find(f => f.id === sid);
+        if (!sf) return '';
+        return `<button class="swap-opt${isOriginal ? ' swap-opt-original' : ''}"
+          onclick="swapIngredient(${di},${mi},${ii},'${sid}'); closeSwapPanel(${di},${mi},${ii})">
+          <span class="swap-opt-icon">${sf.icon}</span>
+          <span class="swap-opt-name">${sf.name}</span>
+          ${isOriginal ? '<span class="swap-opt-macro">↩ original</span>' : `<span class="swap-opt-macro">${sf.kcal} kcal/100g</span>`}
+        </button>`;
+      }).join('')}
+    </div>
+    <button class="swap-cancel" onclick="closeSwapPanel(${di},${mi},${ii})">Cancel</button>`;
+
+  row.insertAdjacentElement('afterend', panel);
+}
+
+// =========================================================
+// RERENDER A SINGLE DAY (after swap)
+// =========================================================
+function rerenderDay(di) {
+  const plan = window._currentPlan;
+  const day  = plan.days[di];
+  const el   = document.getElementById(`day-${di}`);
+  if (!el) return;
+
+  let dayKcal=0, dayP=0, dayC=0, dayF=0;
+  let html = `<div class="day-divider" id="daydiv-${di}">Day ${day.day} — ${day.label} · <span id="day-kcal-${di}">...</span></div>`;
+
+  day.meals.forEach((meal, mi) => {
+    const items = _planData[di][mi];
+
+    // Compute meal macros first
+    let mKcal=0, mP=0, mC=0, mF=0;
+    items.forEach(it => {
+      const m = foodMacros(it.id, it.g);
+      mKcal += m.kcal; mP += m.p; mC += m.c; mF += m.fat;
+    });
+    dayKcal+=mKcal; dayP+=mP; dayC+=mC; dayF+=mF;
+
+    html += `<div class="meal-section" id="mealsec-${di}-${mi}">
+      <div class="meal-header">
+        <span class="meal-badge">${meal.type}</span>
+        <button class="meal-name-btn" onclick="openDishPicker(${di},${mi})" title="Tap to change dish">${meal.name} ✎</button>
+        <span class="meal-kcal">${Math.round(mKcal)} kcal · P:${Math.round(mP)}g C:${Math.round(mC)}g F:${Math.round(mF)}g</span>
+      </div>
+      <div class="ingredient-list">`;
+
+    items.forEach((it, ii) => {
+      const food = FOODS.find(f => f.id === it.id);
+      if (!food) return;
+      const m = foodMacros(it.id, it.g);
+      const hasSubs = (SUBSTITUTES[it.id] || []).length > 0;
+      html += `<div class="ingredient-row ${hasSubs ? 'swappable' : ''}" id="ingr-${di}-${mi}-${ii}"
+        ${hasSubs ? `onclick="openSwapPanel(${di},${mi},${ii})"` : ''}>
+        <span class="ingr-icon">${food.icon}</span>
+        <span class="ingr-name">${food.name}</span>
+        <span class="ingr-macros">P:${Math.round(m.p)}g C:${Math.round(m.c)}g F:${Math.round(m.fat)}g</span>
+        <span class="ingr-amount">${it.g}g</span>
+        ${hasSubs ? '<span class="swap-hint">⇄</span>' : ''}
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  el.innerHTML = html;
+  document.getElementById(`day-kcal-${di}`).innerHTML =
+    `${Math.round(dayKcal)} kcal &nbsp;·&nbsp; <span style="color:var(--terracotta)">P ${Math.round(dayP)}g</span> &nbsp;<span style="color:var(--gold)">C ${Math.round(dayC)}g</span> &nbsp;<span style="color:var(--sage)">F ${Math.round(dayF)}g</span>`;
+}
+
+// =========================================================
+// RERENDER SHOPPING LIST (after any swap)
+// =========================================================
+function rerenderShoppingList() {
+  // Recount from _planData
+  const shoppingMap = {};
+  _planData.forEach(dayMeals => {
+    dayMeals.forEach(mealItems => {
+      mealItems.forEach(it => {
+        shoppingMap[it.id] = (shoppingMap[it.id] || 0) + it.g;
+      });
+    });
+  });
+
+  const catLabels = {protein:'🥩 Proteins',grain:'🌾 Grains & Carbs',veggie:'🥦 Vegetables',fruit:'🍎 Fruits',fat:'🫒 Fats & Nuts',dairy:'🥛 Dairy',sauce:'🫙 Sauces & Extras'};
+  const grouped = {};
+  Object.entries(shoppingMap).forEach(([id, totalG]) => {
+    const food = FOODS.find(f => f.id === id);
+    if (!food) return;
+    const cat = food.cat || 'sauce';
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push({ id, name: food.name, icon: food.icon,
+      total_amount: totalG >= 1000 ? `${(totalG/1000).toFixed(1)} kg` : `${totalG}g` });
+  });
+
+  let html = '';
+  const catOrder = ['protein','grain','veggie','fruit','fat','dairy','sauce'];
+  catOrder.forEach(cat => {
+    if (!grouped[cat] || !grouped[cat].length) return;
+    html += `<div style="margin-bottom:16px;">
+      <div class="section-label" style="margin-bottom:8px;">${catLabels[cat] || cat}</div>
+      <div class="shopping-grid">`;
+    grouped[cat].forEach(item => {
+      html += `<div class="shopping-item">
+        <span class="shopping-icon">${item.icon}</span>
+        <span class="shopping-name">${item.name}</span>
+        <span class="shopping-total">${item.total_amount}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  const el = document.getElementById('shoppingListBody');
+  if (el) el.innerHTML = html;
+
+  // Update _currentPlan shopping list for copy function
+  if (window._currentPlan) {
+    window._currentPlan.shopping_list = Object.entries(shoppingMap).map(([id,g]) => {
+      const food = FOODS.find(f => f.id === id);
+      return { id, name: food?.name||id, icon: food?.icon||'🛒',
+        total_amount: g >= 1000 ? `${(g/1000).toFixed(1)} kg` : `${g}g` };
+    });
+  }
+}
+
+// =========================================================
+// RENDER MEAL PLAN (Step 4)
+// =========================================================
+function renderMealPlan(plan) {
+  window._currentPlan = plan;
+  const { days, menus } = plan;
+  const multiMenu = menus && menus.length > 1;
+
+  // Build _planData: [day][meal][ingredient] = {id, g}
+  // Since all days of a menu share the same meals, we only store one representative
+  // day per menu (index = first day of each menu)
+  _planData = days.map(day =>
+    day.meals.map(meal =>
+      meal.ingredients.map(ing => ({ id: ing.id, g: parseInt(ing.amount) || 0 }))
+    )
+  );
+
+  let html = `<div style="background:rgba(122,158,126,0.1);border:1px solid var(--sage);border-radius:10px;padding:10px 16px;margin-bottom:20px;font-size:13px;color:var(--dark);">
+    💡 <strong>Tap any ingredient ⇄</strong> to swap it. <strong>Tap a dish name ✎</strong> to replace the whole dish.
+  </div>`;
+
+  // ── One panel per unique menu (not per day) ───────────────────────────
+  // Find the first day index for each menu
+  const menuFirstDay = {};
+  days.forEach((d, di) => {
+    const mIdx = d.menuIdx ?? 0;
+    if (menuFirstDay[mIdx] === undefined) menuFirstDay[mIdx] = di;
+  });
+
+  if (multiMenu) {
+    html += `<div class="week-days" id="menuPickerTabs">`;
+    menus.forEach((m, i) => {
+      html += `<button class="day-tab ${i===0?'active':''}" onclick="switchMenuView(${i})">${m.label} — ${m.days} day${m.days>1?'s':''}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  // One content panel per menu
+  menus.forEach((m, i) => {
+    const di = menuFirstDay[i] ?? 0;
+    html += `<div class="menu-content" id="menu-panel-${i}" style="display:${i===0?'block':'none'}">
+      <div id="day-${di}"></div>
+    </div>`;
+  });
+
+  html += `<div class="btn-row" style="margin-top:28px;">
+    <button class="btn-secondary" onclick="goToStep(4)">← Change Schedule</button>
+    <button class="btn-outline" onclick="generateMealPlan()">🔀 Regenerate</button>
+    <button class="btn-primary" onclick="goToStep6()">View Shopping List →</button>
+  </div>`;
+
+  document.getElementById('mealPlanContent').innerHTML = html;
+  window._planMenus = menus;
+  window._menuFirstDay = menuFirstDay;
+
+  // Render one representative day per menu
+  Object.values(menuFirstDay).forEach(di => rerenderDay(di));
+}
+
+function switchMenuView(menuIdx) {
+  document.querySelectorAll('#menuPickerTabs .day-tab').forEach((b,i) => b.classList.toggle('active', i===menuIdx));
+  document.querySelectorAll('.menu-content').forEach((el,i) => el.style.display = i===menuIdx ? 'block' : 'none');
+}
+
+// ── DISH PICKER ───────────────────────────────────────────────────────────
+// When user taps a meal name → show a panel to pick a different dish
+function openDishPicker(di, mi) {
+  document.querySelectorAll('.dish-picker-panel').forEach(p => p.remove());
+
+  const day   = window._currentPlan.days[di];
+  const meal  = day.meals[mi];
+  const slot  = meal.type.toLowerCase().replace(' 2','2').replace(/\s+/g,'');
+  const poolKey = slot === 'snack2' ? 'snack' : (MEAL_TEMPLATES[slot] ? slot : 'snack');
+  const allTpls = filterTemplates(MEAL_TEMPLATES[poolKey] || MEAL_TEMPLATES.snack, state.dietPrefs);
+
+  const panel = document.createElement('div');
+  panel.className = 'dish-picker-panel';
+  panel.style.cssText = 'margin:4px 0 12px;animation:fadeSlide 0.2s ease;';
+
+  const currentName = meal.name;
+  const opts = allTpls.filter(t => t.name !== currentName).slice(0, 12);
+
+  panel.innerHTML = `
+    <div style="background:var(--white);border:2px solid var(--terracotta);border-radius:16px;padding:18px 16px;">
+      <div class="swap-label" style="margin-bottom:12px;">Replace "${currentName}" with:</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+        ${opts.map(t => {
+          const base = templateMacros(t.items);
+          return `<button class="dish-opt" onclick="replaceDish(${di},${mi},'${t.name.replace(/'/g,"\'")}');closeDishPicker()">
+            <span class="dish-opt-name">${t.name}</span>
+            <span class="dish-opt-macro">${Math.round(base.kcal)} kcal · P${Math.round(base.p)}g</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <button class="swap-cancel" onclick="closeDishPicker()">Cancel</button>
+    </div>`;
+
+  const mealEl = document.getElementById(`mealsec-${di}-${mi}`);
+  if (mealEl) mealEl.insertAdjacentElement('afterend', panel);
+  else document.getElementById(`day-${di}`)?.appendChild(panel);
+}
+
+function closeDishPicker() {
+  document.querySelectorAll('.dish-picker-panel').forEach(p => p.remove());
+}
+
+function replaceDish(di, mi, tplName) {
+  const { calories, proteinG, fatG } = state.nutrition;
+  const mealWeights = { breakfast:0.25, lunch:0.35, dinner:0.30, snack:0.07, snack2:0.03 };
+  const slots = ['breakfast','lunch','dinner','snack','snack2'].slice(0, state.meals);
+  const wTotal = slots.reduce((s,k) => s + (mealWeights[k]||0.1), 0);
+
+  const meal    = window._currentPlan.days[di].meals[mi];
+  const slotKey = meal.type.toLowerCase().replace(' 2','2').replace(/\s+/g,'');
+  const w       = (mealWeights[slotKey]||0.1) / wTotal;
+
+  const poolKey = slotKey === 'snack2' ? 'snack' : (MEAL_TEMPLATES[slotKey] ? slotKey : 'snack');
+  const tpl     = (MEAL_TEMPLATES[poolKey]||MEAL_TEMPLATES.snack).find(t => t.name === tplName);
+  if (!tpl) return;
+
+  const scaled = scaleMeal(tpl, proteinG*w, calories*w, fatG*w);
+  const newIngredients = scaled.map(it => ({
+    id: it.id, name: foodName(it.id), icon: foodIcon(it.id), amount: `${it.g}g`,
+    p: Math.round(foodMacros(it.id,it.g).p), c: Math.round(foodMacros(it.id,it.g).c),
+    fat: Math.round(foodMacros(it.id,it.g).fat), kcal: Math.round(foodMacros(it.id,it.g).kcal),
+  }));
+  const newPlanData = scaled.map(it => ({ id:it.id, g:it.g }));
+
+  // Apply to ALL days of the same menu
+  const menuIdx = window._currentPlan.days[di].menuIdx ?? 0;
+  window._currentPlan.days.forEach((day, dayIdx) => {
+    if ((day.menuIdx ?? 0) === menuIdx) {
+      day.meals[mi].name        = tpl.name;
+      day.meals[mi].ingredients = newIngredients.map(i => ({...i}));
+      _planData[dayIdx][mi]     = newPlanData.map(i => ({...i}));
+    }
+  });
+
+  rerenderDay(di);
+}
+
+
+
+// ── SHOPPING PAGE (Step 6) ────────────────────────────────────────────────
+function renderShoppingPage() {
+  const plan   = window._currentPlan;
+  const menus  = window._planMenus || plan.menus;
+  const multiMenu = menus && menus.length > 1;
+
+  // Recompute shopping from current _planData (respects all swaps/dish changes)
+  // Group days by menuIdx
+  const menuShopMaps = {};
+  const allShopMap   = {};
+  plan.days.forEach((day, di) => {
+    const mIdx = day.menuIdx ?? 0;
+    if (!menuShopMaps[mIdx]) menuShopMaps[mIdx] = {};
+    _planData[di].forEach(mealItems => {
+      mealItems.forEach(it => {
+        menuShopMaps[mIdx][it.id] = (menuShopMaps[mIdx][it.id]||0) + it.g;
+        allShopMap[it.id]         = (allShopMap[it.id]||0) + it.g;
+      });
+    });
+  });
+
+  const catLabels = {protein:'🥩 Proteins',grain:'🌾 Grains & Carbs',veggie:'🥦 Vegetables',
+    fruit:'🍎 Fruits',fat:'🫒 Fats & Nuts',dairy:'🥛 Dairy',sauce:'🫙 Sauces & Extras'};
+  const catOrder = ['protein','grain','veggie','fruit','fat','dairy','sauce'];
+
+  function buildShopHTML(shopMap, multiplier) {
+    const grouped = {};
+    Object.entries(shopMap).forEach(([id, baseG]) => {
+      const food = FOODS.find(f=>f.id===id);
+      if (!food) return;
+      const totalG = Math.round(baseG * multiplier);
+      const cat = food.cat || 'sauce';
+      if (!grouped[cat]) grouped[cat] = [];
+      grouped[cat].push({ id, name:food.name, icon:food.icon,
+        total_amount: totalG>=1000 ? `${(totalG/1000).toFixed(1)} kg` : `${totalG}g` });
+    });
+    let html = '';
+    catOrder.forEach(cat => {
+      if (!grouped[cat]?.length) return;
+      html += `<div style="margin-bottom:16px;">
+        <div class="section-label" style="margin-bottom:8px;">${catLabels[cat]||cat}</div>
+        <div class="shopping-grid">`;
+      grouped[cat].forEach(item => {
+        html += `<div class="shopping-item">
+          <span class="shopping-icon">${item.icon}</span>
+          <span class="shopping-name">${item.name}</span>
+          <span class="shopping-total">${item.total_amount}</span>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    return html;
+  }
+
+  // Store raw maps for multiplier re-render
+  window._shopMaps     = menuShopMaps;
+  window._shopMapAll   = allShopMap;
+  window._shopMenus    = menus;
+
+  let html = '';
+
+  if (multiMenu) {
+    html += `<div class="week-days" style="margin-bottom:20px;" id="shopTabsRow">
+      <button class="day-tab active" onclick="showShopTab('all',this)">All Combined</button>`;
+    menus.forEach((m,i) => {
+      html += `<button class="day-tab" onclick="showShopTab(${i},this)">${m.label} (${m.days}d)</button>`;
+    });
+    html += `</div>`;
+
+    // All panel
+    html += `<div id="shop-tab-all">${buildShopHTML(allShopMap, 1)}</div>`;
+
+    // Per-menu panels
+    menus.forEach((m, i) => {
+      const shopMap = menuShopMaps[i] || {};
+      html += `<div id="shop-tab-${i}" style="display:none;">
+        <div class="scale-bar">
+          <span style="font-size:22px;">📅</span>
+          <span class="scale-label">I will cook ${m.label} for</span>
+          <input type="number" min="1" max="30" value="${m.days}" id="mult-${i}"
+            class="scale-input" oninput="rescaleMenuShop(${i})">
+          <span class="scale-label">days — quantities update automatically</span>
+        </div>
+        <div id="shop-body-${i}">${buildShopHTML(shopMap, 1)}</div>
+      </div>`;
+    });
+  } else {
+    const shopMap = menuShopMaps[0] || allShopMap;
+    const days0   = menus[0]?.days || 1;
+    html += `<div class="scale-bar">
+      <span style="font-size:22px;">📅</span>
+      <span class="scale-label">I will cook this menu for</span>
+      <input type="number" min="1" max="30" value="${days0}" id="mult-0"
+        class="scale-input" oninput="rescaleMenuShop(0)">
+      <span class="scale-label">days — scale quantities accordingly</span>
+    </div>
+    <div id="shop-body-0">${buildShopHTML(shopMap, 1)}</div>
+    <div id="shoppingListBody" style="display:none;"></div>`;
+  }
+
+  html += `<div class="export-row">
+    <button class="btn-outline" onclick="window.print()">🖨️ Print</button>
+    <button class="btn-outline" onclick="copyShoppingList()">📋 Copy</button>
+    <button class="btn-secondary" onclick="goToStep(5)">← Edit Dishes</button>
+  </div>`;
+
+  document.getElementById('shoppingContent').innerHTML = html;
+}
+
+function showShopTab(idx, btn) {
+  document.querySelectorAll('#shopTabsRow .day-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const allEl = document.getElementById('shop-tab-all');
+  if (allEl) allEl.style.display = idx === 'all' ? 'block' : 'none';
+  (window._shopMenus||[]).forEach((_, i) => {
+    const el = document.getElementById(`shop-tab-${i}`);
+    if (el) el.style.display = i === idx ? 'block' : 'none';
+  });
+}
+
+function rescaleMenuShop(menuIdx) {
+  const input   = document.getElementById(`mult-${menuIdx}`);
+  const days    = parseInt(input?.value) || 1;
+  const baseDays = window._shopMenus?.[menuIdx]?.days || 1;
+  const ratio   = days / baseDays;
+  const shopMap = window._shopMaps?.[menuIdx] || window._shopMapAll || {};
+
+  const catLabels = {protein:'🥩 Proteins',grain:'🌾 Grains & Carbs',veggie:'🥦 Vegetables',
+    fruit:'🍎 Fruits',fat:'🫒 Fats & Nuts',dairy:'🥛 Dairy',sauce:'🫙 Sauces & Extras'};
+  const catOrder = ['protein','grain','veggie','fruit','fat','dairy','sauce'];
+  const grouped = {};
+  Object.entries(shopMap).forEach(([id, baseG]) => {
+    const food = FOODS.find(f=>f.id===id);
+    if (!food) return;
+    const totalG = Math.round(baseG * ratio);
+    const cat = food.cat || 'sauce';
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push({ name:food.name, icon:food.icon,
+      total_amount: totalG>=1000?`${(totalG/1000).toFixed(1)} kg`:`${totalG}g` });
+  });
+  let html = '';
+  catOrder.forEach(cat => {
+    if (!grouped[cat]?.length) return;
+    html += `<div style="margin-bottom:16px;">
+      <div class="section-label" style="margin-bottom:8px;">${catLabels[cat]||cat}</div>
+      <div class="shopping-grid">`;
+    grouped[cat].forEach(item => {
+      html += `<div class="shopping-item">
+        <span class="shopping-icon">${item.icon}</span>
+        <span class="shopping-name">${item.name}</span>
+        <span class="shopping-total">${item.total_amount}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  const el = document.getElementById(`shop-body-${menuIdx}`);
+  if (el) el.innerHTML = html;
+}
+
+function rerenderShoppingList() {
+  // No-op in new flow — shopping is in step 6
+}
+
+
+function showDay(idx) {
+  document.querySelectorAll('.day-content').forEach((el, i) => el.style.display = i===idx ? 'block' : 'none');
+  document.querySelectorAll('.day-tab').forEach((btn, i) => btn.classList.toggle('active', i===idx));
+}
+
+function copyShoppingList() {
+  const plan = window._currentPlan;
+  if (!plan) return;
+  // Build fresh from _planData (includes all swaps and dish changes)
+  const shopMap = {};
+  _planData.forEach(dayMeals => {
+    dayMeals.forEach(mealItems => {
+      mealItems.forEach(it => { shopMap[it.id] = (shopMap[it.id]||0) + it.g; });
+    });
+  });
+  const lines = Object.entries(shopMap).map(([id,g]) => {
+    const food = FOODS.find(f=>f.id===id);
+    const amt  = g>=1000?`${(g/1000).toFixed(1)}kg`:`${g}g`;
+    return `${food?.icon||''} ${food?.name||id}: ${amt}`;
+  });
+  const text = '🛒 SHOPPING LIST\n\n' + lines.join('\n');
+
+  // Try modern clipboard API first
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showCopyToast('✓ Shopping list copied!'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  // Create a temporary textarea, select all, execCommand copy
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, 99999); // for mobile
+  let success = false;
+  try { success = document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  if (success) {
+    showCopyToast('✓ Shopping list copied!');
+  } else {
+    // Last resort: show text in a modal so user can copy manually
+    showCopyModal(text);
+  }
+}
+
+function showCopyToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+    background:var(--dark);color:var(--cream);padding:12px 24px;border-radius:100px;
+    font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+    z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);
+    animation:fadeSlide 0.3s ease;pointer-events:none;`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+function showCopyModal(text) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;
+    display:flex;align-items:center;justify-content:center;padding:20px;`;
+  overlay.innerHTML = `<div style="background:var(--white);border-radius:20px;padding:28px;
+      max-width:480px;width:100%;max-height:80vh;display:flex;flex-direction:column;gap:16px;">
+    <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;">Copy Shopping List</div>
+    <div style="font-size:13px;color:var(--muted);">Select all and copy (Ctrl+A / Cmd+A, then Ctrl+C / Cmd+C):</div>
+    <textarea readonly style="flex:1;min-height:200px;padding:12px;border:1.5px solid var(--border);
+      border-radius:10px;font-family:'DM Mono',monospace;font-size:12px;resize:none;
+      background:var(--cream);color:var(--dark);">${text}</textarea>
+    <button onclick="this.closest('div').parentElement.remove()"
+      style="background:var(--dark);color:var(--cream);border:none;padding:14px;
+      border-radius:100px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">
+      Close
+    </button>
+  </div>`;
+  // Select text automatically when modal opens
+  overlay.querySelector('textarea').addEventListener('focus', e => e.target.select());
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.querySelector('textarea').select(), 100);
+}
+</script>
+</body>
+</html>
